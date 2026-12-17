@@ -6,7 +6,7 @@
 // the reload that activates it. If VERSION doesn't change, returning users
 // keep being served the old cached shell.
 
-const VERSION = 'v0.68';
+const VERSION = 'v0.69';
 const CACHE = 'clearcoat-' + VERSION;
 
 // app shell — every path here must exist in the repo
@@ -17,6 +17,7 @@ const PRECACHE = [
   './css/app.css',
   './js/advisor.js',
   './js/engine.js',
+  './js/autodesign.js',
   './js/library.js',
   './js/lightsweep.js',
   './js/main.js',

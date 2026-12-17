@@ -1044,3 +1044,35 @@ input  { font-family: inherit; }
 .brief-link { font-size: 11px; color: var(--cyan); text-decoration: none; }
 .brief-link:hover { text-decoration: underline; }
 /* /BRIEF */
+
+#btn-autodesign { color: var(--teal); border-color: #286058; margin-bottom: 4px; }
+#ad-dialog { margin: auto; width: min(1120px,95vw); max-height: 94vh; background: var(--panel);
+  border: 1px solid var(--seam-bright); border-radius: 12px; color: var(--ink); padding: 20px; }
+#ad-dialog::backdrop { background: #040609cf; }
+#ad-dialog header, #ad-dialog footer, .ad-actions, .ad-palette {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+#ad-dialog h2 { font:600 26px var(--font-display); margin-right:auto; }
+#ad-dialog select { background:var(--panel-raise); color:var(--ink); border:1px solid var(--seam-bright); padding:6px; }
+#ad-dialog p, #ad-dialog footer { font-size:13px; color:#b7c0cd; margin:12px 0; justify-content:space-between; }
+#ad-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:14px; }
+#ad-cards article { background:var(--panel-raise); padding:12px; border:1px solid var(--seam-bright); border-radius:8px; }
+#ad-cards h3 { font:600 20px var(--font-display); margin-bottom:8px; }
+#ad-cards canvas { width:100%; display:block; border-radius:4px; }
+.ad-palette { margin:12px 0; }
+.ad-palette input { min-width:0; width:0; flex:1; height:30px; cursor:pointer; }
+#ad-dialog .sm-btn { font:500 13px var(--font-ui); padding:6px 12px; }
+.ad-actions button:last-child { flex:1; background:var(--teal); color:#081a18; }
+
+/* Leave space for editable layer names and the base coat on laptop screens. */
+#panel-layers .grow { flex: 1 0 auto; }
+#panel-layers .grow > .wide { flex: none; }
+#panel-layers .layer-list { flex: 1 0 130px; height: 130px; }
+.layer-item { gap: 3px; padding: 5px 4px; flex-shrink: 0; }
+.layer-item .vis { padding: 2px; }
+.layer-caption { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.layer-caption .lmat { color: var(--ink-dim); }
+@media (max-height: 850px) {
+  #panel-layers .grow > .hint { display: none; }
+  #panel-layers .panel-block { padding: 8px; }
+  #panel-layers .layer-list { min-height: 100px; }
+}

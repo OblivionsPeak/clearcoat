@@ -23,7 +23,7 @@
       <path d="M16 22 L24 8 H26 L18 22 Z" fill="#e8e6e1"/>
     </svg>
     <span class="brand-name">CLEARCOAT</span>
-    <span class="brand-sub">livery workbench <span id="app-version">v0.68</span></span>
+    <span class="brand-sub">livery workbench <span id="app-version">v0.69</span></span>
   </div>
 
   <input id="project-name" class="project-name" type="text" value="untitled livery" spellcheck="false" aria-label="Project name">
@@ -131,6 +131,7 @@
         </span>
       </h2>
       <p class="hint" style="margin-top:0">Patterns tile a resizable region (default: the whole sheet) — drag its corners to cover just the hood, a stripe, etc. Generate seamless textures with <a href="https://oblivionspeak.github.io/simtex-pro/" target="_blank" rel="noopener">SimTex Pro ↗</a> (use its seamless export), then add them here.</p>
+      <button class="sm-btn wide" id="btn-autodesign">✦ AutoDesign</button>
       <button id="btn-import-paint" class="sm-btn wide" title="Read car_<id>.tga from the linked folder (your Trading Paints livery) into the editor as a full-sheet layer">Import current car paint…</button>
       <ul id="layer-list" class="layer-list" role="listbox" aria-label="Layers"></ul>
       <div class="basecoat-row" id="basecoat-row" title="Base coat — the bottom of every livery">
@@ -262,6 +263,7 @@
       <div class="slider-row" id="ins-fill-shape-row" hidden>
         <label for="ins-fill-shape">Shape</label>
         <select id="ins-fill-shape" class="tune-select">
+          <option id="artwork-shape" value="artwork" hidden>AutoDesign artwork</option>
           <option value="rect">Rectangle</option>
           <option value="ellipse">Ellipse</option>
           <option value="triangle">Triangle</option>
@@ -680,6 +682,22 @@
     </div>
   </div>
 </div>
+
+<dialog id="ad-dialog" aria-labelledby="ad-title">
+  <header><h2 id="ad-title">AutoDesign</h2>
+    <select id="ad-layout" aria-label="Sheet layout">
+      <option value="p217">Dallara P217</option><option value="sheet">Generic · front at top</option>
+    </select>
+    <button class="sm-btn" id="ad-roll">New variations</button>
+    <button class="sm-btn" id="ad-close" aria-label="Close AutoDesign">✕</button>
+  </header>
+  <p id="ad-note"></p>
+  <div id="ad-cards"></div>
+  <footer>
+    <label><input id="ad-keep" type="checkbox" checked> Keep existing layers on top</label>
+    <span>Replaces the base coat. Undo restores your previous design.</span>
+  </footer>
+</dialog>
 
 <!-- BRIEF: candidates panel (js/brief.js + the "Brief → livery" block in main.js) -->
 <div id="brief-modal" hidden>

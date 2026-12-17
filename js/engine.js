@@ -459,7 +459,15 @@ export function createFillLayer(color = '#e8e6e1') {
 
 // shape silhouette for a fill layer, built inside an arbitrary rect (the
 // layer's region, or a thumbnail box)
-export function fillShapePath(shape, rx, ry, rw, rh) {
+const artworkPaths = new WeakMap();
+export function fillShapePath(shape, rx, ry, rw, rh, artwork) {
+  if (shape === 'artwork' && artwork) {
+    const [x,y,w,h] = artwork.box;
+    if (!artworkPaths.has(artwork)) artworkPaths.set(artwork, new Path2D(artwork.path));
+    const path = new Path2D();
+    path.addPath(artworkPaths.get(artwork), new DOMMatrix([rw/w,0,0,rh/h,rx-x*rw/w,ry-y*rh/h]));
+    return path;
+  }
   const p = new Path2D();
   switch (shape) {
     case 'ellipse':
@@ -605,7 +613,7 @@ function drawLayerContent(ctx, layer) {
   if (layer.type === 'fill') {
     const rx = layer.rx ?? 0, ry = layer.ry ?? 0, rw = layer.rw ?? SIZE, rh = layer.rh ?? SIZE;
     ctx.fillStyle = fillPaintStyle(ctx, layer, rx, ry, rw, rh);
-    ctx.fill(fillShapePath(layer.shape, rx, ry, rw, rh));
+    ctx.fill(fillShapePath(layer.shape, rx, ry, rw, rh, layer.artwork));
   } else if (layer.type === 'carpattern') {
     // the kit's own design, recoloured — full sheet, clipped to the crop window
     ctx.save();
@@ -1358,7 +1366,11 @@ export function hitTestAll(doc, px, py) {
   for (let i = doc.layers.length - 1; i >= 0; i--) {
     const l = doc.layers[i];
     if (!l.visible || l.locked || !isRegionLayer(l)) continue;
-    if (px >= l.rx && px <= l.rx + l.rw && py >= l.ry && py <= l.ry + l.rh) hits.push(l);
+    if (px >= l.rx && px <= l.rx + l.rw && py >= l.ry && py <= l.ry + l.rh) {
+      if (l.shape === 'artwork' && !scratch.getContext('2d').isPointInPath(
+        fillShapePath(l.shape, l.rx, l.ry, l.rw, l.rh, l.artwork), px, py)) continue;
+      hits.push(l);
+    }
   }
   return hits;
 }
@@ -1423,7 +1435,7 @@ export function serializeDoc(doc) {
       lumSpec: l.lumSpec || null,
       fx: l.fx || null,
       color: l.color,
-      shape: l.shape, fillType: l.fillType, color2: l.color2, gradAngle: l.gradAngle,
+      artwork: l.artwork, shape: l.shape, fillType: l.fillType, color2: l.color2, gradAngle: l.gradAngle,
       colorMid: l.colorMid ?? null, midPos: l.midPos ?? 0.5,
       src: l.src,
       // car pattern: which kit design + its three slot colours
@@ -1562,6 +1574,9 @@ export async function deserializeDoc(data) {
           specOnly: !!l.specOnly,
           paintOnly: !!l.paintOnly,
           lumSpec: normalizeLumSpec(l.lumSpec),
+          artwork: typeof l.artwork?.path === 'string' && Array.isArray(l.artwork.box) &&
+            l.artwork.box.length === 4 && l.artwork.box.every(Number.isFinite) &&
+            l.artwork.box[2] > 0 && l.artwork.box[3] > 0 ? l.artwork : undefined,
           shape: l.shape || 'rect',
           fillType: l.fillType || 'solid',
           color2: l.color2 || '#101114',

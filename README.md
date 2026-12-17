@@ -4,6 +4,14 @@ Photoshop-free iRacing livery editing in the browser, with **live preview on the
 
 **Live app:** https://oblivionspeak.github.io/clearcoat/
 
+## AutoDesign
+
+Open **Layers → AutoDesign** on a blank car or load your template first to see the wireframe. Choose the Dallara P217 layout (nose right) or a generic sheet (nose up). The three collections generate original vector artwork locally. No car pattern catalogue, AI service or network connection is required for generation.
+
+Use **Vary** to change one composition, or **New variations** for all three. Swatches adjust each palette. **Apply design** replaces the base coat and adds named fill layers. Existing layers stay above the artwork by default, so a full-sheet image may obscure it. Clear the checkbox to replace them instead. Undo restores the prior project.
+
+Each artwork layer has editable color, gradient, size, position and material. Save the project to retain its paths. Mirrored motifs share a layer. Check seams, number panels and sponsor placement in the iRacing showroom before racing. The P217 layout uses approximate panel positions. The generic layout needs manual fitting.
+
 ## How it works
 
 1. **Load a template** — download your car's official template from [Trading Paints' template library](https://www.tradingpaints.com/cartemplates) (or in-sim via My Content → Car Manager → Download Template) and load the **PSD straight into Clearcoat** — it extracts the wireframe in the browser, no Photoshop needed. Plain PNG/JPG wireframes work too. The overlay is multiply-blended and never exported. A template PSD also brings the kit's **sponsor and number zones** in as a region map (twins paired, upside-down panels detected from the kit's own stock decals — fixable per region in the Template panel) so **Fit to zone** drops a logo into the official spot, sized, centred and turned the right way; its **Mask** layer powers a **bleed check** (a ⚠ badge on any layer that mostly lands on unpaintable area, and a **Show unpaintable** red tint).

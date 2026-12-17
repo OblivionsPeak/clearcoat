@@ -1840,7 +1840,7 @@ function rebuildLayerList() {
       thumb.width = thumb.height = 30;
       const tctx = thumb.getContext('2d');
       tctx.fillStyle = fillPaintStyle(tctx, layer, 2, 2, 26, 26);
-      tctx.fill(fillShapePath(layer.shape, 2, 2, 26, 26));
+      tctx.fill(fillShapePath(layer.shape, 2, 2, 26, 26, layer.artwork));
     } else if (layer.type === 'carpattern') {
       // recoloured, not the red/green/blue keyed source
       thumb = document.createElement('canvas');
@@ -1920,7 +1920,11 @@ function rebuildLayerList() {
     down.addEventListener('click', (e) => { e.stopPropagation(); e.shiftKey ? moveLayerToEnd(layer, false) : moveLayer(layer, -1); });
     order.append(up, down);
 
-    li.append(thumb, name, mat);
+    const caption = document.createElement('span');
+    caption.className = 'layer-caption';
+    caption.title = layer.name;
+    caption.append(name, mat);
+    li.append(thumb, caption);
     // bleed check: most of this layer lands on unpaintable template area
     const bleed = layerBleed(layer);
     if (bleed !== null && bleed > BLEED_WARN) {
@@ -2169,6 +2173,7 @@ function syncInspector() {
       $('ins-fill-color').value = sel.color;
       $('ins-fill-color2').hidden = ft === 'solid';
       $('ins-fill-color2').value = sel.color2 || '#101114';
+      $('artwork-shape').hidden = !sel.artwork;
       $('ins-fill-shape').value = sel.shape || 'rect';
       $('ins-fill-type').value = ft;
       $('ins-fill-angle').hidden = ft !== 'linear';
@@ -3807,6 +3812,7 @@ $('btn-help').addEventListener('click', () => { $('help-modal').hidden = false; 
 $('help-close').addEventListener('click', () => { $('help-modal').hidden = true; });
 $('help-modal').addEventListener('click', (e) => { if (e.target === $('help-modal')) $('help-modal').hidden = true; });
 window.addEventListener('keydown', (e) => {
+  if ($('ad-dialog').open) return;
   if (e.key === 'F1') { e.preventDefault(); $('help-modal').hidden = !$('help-modal').hidden; }
 });
 
@@ -4828,6 +4834,7 @@ function anyModalOpen() {
 }
 
 window.addEventListener('keydown', (e) => {
+  if ($('ad-dialog').open) return;
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (anyModalOpen() && e.key !== 'Escape' && e.key !== 'F1') return;
@@ -5605,3 +5612,80 @@ function useBriefCandidate(i) {
   status(`Candidate ${i + 1} is on the canvas — ${fresh.layers.length} layers.${drv}`, 'ok');
 }
 // BRIEF END
+
+// AutoDesign builds isolated candidates. Only Apply touches project state.
+import { collections, composeDesign } from './autodesign.js';
+const designDialog = $('ad-dialog');
+const designCards = collections.map(({ name, colors }, i) => {
+  const card = document.createElement('article');
+  card.innerHTML = `<h3></h3><canvas width="640" height="640"></canvas>
+    <div class="ad-palette"></div>
+    <div class="ad-actions"><button class="sm-btn">Vary</button>
+      <button class="sm-btn">Apply design</button></div>`;
+  card.querySelector('h3').textContent = name;
+  const canvas = card.querySelector('canvas');
+  canvas.setAttribute('aria-label', name + ' paint sheet');
+  const ctx = canvas.getContext('2d');
+  const palette = card.querySelector('.ad-palette');
+  const inputs = colors.map((color,j) => {
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.value = color;
+    input.title = name + ' · ' + ['Base','Secondary','Detail','Trim'][j];
+    input.setAttribute('aria-label', input.title);
+    input.addEventListener('change', preview);
+    palette.append(input);
+    return input;
+  });
+  let seed = 1, candidate;
+  function preview() {
+    candidate = composeDesign(i, seed, inputs.map(el => el.value), $('ad-layout').value);
+    ctx.save();
+    ctx.scale(canvas.width / SIZE,canvas.height / SIZE);
+    ctx.fillStyle = candidate.baseColor;
+    ctx.fillRect(0,0,SIZE,SIZE);
+    for (const layer of candidate.layers) drawLayer(ctx,layer);
+    const overlay = templateOverlay(doc);
+    if (overlay) {
+      ctx.globalAlpha = doc.templateOpacity * .55;
+      ctx.globalCompositeOperation = overlay.multiply ? 'multiply' : 'source-over';
+      ctx.drawImage(overlay.img,0,0,SIZE,SIZE);
+    }
+    ctx.restore();
+  }
+  function vary() { seed = Math.floor(Math.random()*4294967296); preview(); }
+  const [reroll,apply] = card.querySelectorAll('button');
+  reroll.setAttribute('aria-label','Vary ' + name);
+  apply.setAttribute('aria-label','Apply ' + name);
+  reroll.onclick = vary;
+  apply.onclick = () => {
+    const keep = $('ad-keep').checked;
+    if (!keep && doc.layers.length && !confirm('Replace all existing layers? Undo restores them.')) return;
+    captureHistory();
+    doc = {...doc, ...candidate, layers: [...candidate.layers, ...(keep ? doc.layers : [])],
+      groups: keep ? doc.groups : []};
+    designDialog.close();
+    afterDocLoad();
+    status(name + ' · ' + candidate.layers.length + ' editable artwork layers added.', 'ok');
+  };
+  $('ad-cards').append(card);
+  return {preview,vary};
+});
+function updateDesigns() {
+  $('ad-note').textContent = ($('ad-layout').value === 'p217'
+    ? 'P217 layout · nose right. Check panel seams in the sim.'
+    : 'Generic layout · adjust artwork to your car’s panels.') +
+    ' Previews show new paint only. Select a swatch to change its color.';
+  designCards.forEach(c => c.preview());
+}
+$('btn-autodesign').onclick = () => {
+  const car = doc.patternCar || doc.regionMap?.car;
+  $('ad-layout').value = (car && !/p217/i.test(car)) || doc.target !== 'car' ? 'sheet' : 'p217';
+  $('ad-keep').checked = true;
+  $('ad-keep').disabled = !doc.layers.length;
+  updateDesigns();
+  designDialog.showModal();
+};
+$('ad-layout').onchange = updateDesigns;
+$('ad-roll').onclick = () => designCards.forEach(c => c.vary());
+$('ad-close').onclick = () => designDialog.close();
