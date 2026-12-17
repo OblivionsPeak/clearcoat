@@ -1,0 +1,452 @@
+{
+  "format": "clearcoat-measurements/1",
+  "size": 2048,
+  "car": "Cadillac V-Series.R GTP",
+  "regions": [
+    {
+      "id": "kit_53",
+      "name": "Side R",
+      "x": 767,
+      "y": 203,
+      "w": 1273,
+      "h": 663,
+      "mirror": "kit_136",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_136",
+      "name": "Side L",
+      "x": 767,
+      "y": 1374,
+      "w": 1273,
+      "h": 663,
+      "mirror": "kit_53",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_87_a",
+      "name": "Body Top · upper",
+      "x": 801,
+      "y": 749,
+      "w": 1185,
+      "h": 371.0,
+      "mirror": "kit_87_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_87_b",
+      "name": "Body Top · lower",
+      "x": 801,
+      "y": 1120.0,
+      "w": 1185,
+      "h": 371.0,
+      "mirror": "kit_87_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_86_a",
+      "name": "Hood · upper",
+      "x": 88,
+      "y": 738,
+      "w": 704,
+      "h": 382.0,
+      "mirror": "kit_86_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_86_b",
+      "name": "Hood · lower",
+      "x": 88,
+      "y": 1120.0,
+      "w": 704,
+      "h": 382.0,
+      "mirror": "kit_86_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_6",
+      "name": "Fin R",
+      "x": 11,
+      "y": 9,
+      "w": 802,
+      "h": 268,
+      "mirror": "kit_56",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_56",
+      "name": "Fin L",
+      "x": 11,
+      "y": 278,
+      "w": 802,
+      "h": 268,
+      "mirror": "kit_6",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_70",
+      "name": "Front Fender R",
+      "x": 14,
+      "y": 544,
+      "w": 691,
+      "h": 230,
+      "mirror": "kit_142",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_142",
+      "name": "Front Fender L",
+      "x": 14,
+      "y": 1466,
+      "w": 691,
+      "h": 230,
+      "mirror": "kit_70",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_176",
+      "name": "Wing 2",
+      "x": 7,
+      "y": 1874,
+      "w": 643,
+      "h": 162
+    },
+    {
+      "id": "kit_78",
+      "name": "Pod Top R 1",
+      "x": 883,
+      "y": 642,
+      "w": 462,
+      "h": 181,
+      "mirror": "kit_139",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_139",
+      "name": "Pod Top L 1",
+      "x": 883,
+      "y": 1417,
+      "w": 462,
+      "h": 181,
+      "mirror": "kit_78",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_173",
+      "name": "Wing 1",
+      "x": 7,
+      "y": 1788,
+      "w": 643,
+      "h": 81
+    },
+    {
+      "id": "kit_7",
+      "name": "Endplates 3",
+      "x": 708,
+      "y": 9,
+      "w": 312,
+      "h": 128
+    },
+    {
+      "id": "kit_8",
+      "name": "Endplates 4",
+      "x": 1671,
+      "y": 9,
+      "w": 312,
+      "h": 128
+    },
+    {
+      "id": "kit_3",
+      "name": "Endplates 1",
+      "x": 1027,
+      "y": 8,
+      "w": 312,
+      "h": 127
+    },
+    {
+      "id": "kit_4",
+      "name": "Endplates 2",
+      "x": 1351,
+      "y": 8,
+      "w": 312,
+      "h": 127
+    },
+    {
+      "id": "kit_82",
+      "name": "Pod Bits R 2",
+      "x": 502,
+      "y": 660,
+      "w": 247,
+      "h": 140,
+      "mirror": "kit_140",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_140",
+      "name": "Pod Bits L 2",
+      "x": 502,
+      "y": 1440,
+      "w": 247,
+      "h": 140,
+      "mirror": "kit_82",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_16",
+      "name": "Wing 3",
+      "x": 19,
+      "y": 29,
+      "w": 406,
+      "h": 84
+    },
+    {
+      "id": "kit_62",
+      "name": "Wing 4",
+      "x": 10,
+      "y": 429,
+      "w": 405,
+      "h": 83
+    },
+    {
+      "id": "kit_85",
+      "name": "Pod Bits R 1",
+      "x": 1347,
+      "y": 733,
+      "w": 245,
+      "h": 98,
+      "mirror": "kit_137",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_137",
+      "name": "Pod Bits L 1",
+      "x": 1347,
+      "y": 1409,
+      "w": 245,
+      "h": 98,
+      "mirror": "kit_85",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_64",
+      "name": "Pod Bits R 4",
+      "x": 704,
+      "y": 489,
+      "w": 144,
+      "h": 148,
+      "mirror": "kit_163",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_163",
+      "name": "Pod Bits L 4",
+      "x": 704,
+      "y": 1603,
+      "w": 144,
+      "h": 148,
+      "mirror": "kit_64",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_69",
+      "name": "Pod Top R 2",
+      "x": 1029,
+      "y": 531,
+      "w": 175,
+      "h": 105,
+      "mirror": "kit_164",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_164",
+      "name": "Pod Top L 2",
+      "x": 1029,
+      "y": 1604,
+      "w": 175,
+      "h": 105,
+      "mirror": "kit_69",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_110",
+      "name": "Panel 110",
+      "x": 1905,
+      "y": 995,
+      "w": 127,
+      "h": 121,
+      "mirror": "kit_117",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_117",
+      "name": "Panel 117",
+      "x": 1905,
+      "y": 1124,
+      "w": 127,
+      "h": 121,
+      "mirror": "kit_110",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_74",
+      "name": "Pod Top R 4",
+      "x": 1196,
+      "y": 582,
+      "w": 159,
+      "h": 88,
+      "mirror": "kit_158",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_158",
+      "name": "Pod Top L 4",
+      "x": 1196,
+      "y": 1570,
+      "w": 159,
+      "h": 88,
+      "mirror": "kit_74",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_83",
+      "name": "Pod Top R 5",
+      "x": 1223,
+      "y": 679,
+      "w": 160,
+      "h": 82,
+      "mirror": "kit_143",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_143",
+      "name": "Pod Top L 5",
+      "x": 1223,
+      "y": 1479,
+      "w": 160,
+      "h": 82,
+      "mirror": "kit_83",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_65",
+      "name": "Pod Bits R 5",
+      "x": 833,
+      "y": 495,
+      "w": 143,
+      "h": 91,
+      "mirror": "kit_167",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_167",
+      "name": "Pod Bits L 5",
+      "x": 833,
+      "y": 1654,
+      "w": 143,
+      "h": 91,
+      "mirror": "kit_65",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_72",
+      "name": "Pod Top R 3",
+      "x": 891,
+      "y": 571,
+      "w": 165,
+      "h": 77,
+      "mirror": "kit_161",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_161",
+      "name": "Pod Top L 3",
+      "x": 891,
+      "y": 1592,
+      "w": 165,
+      "h": 77,
+      "mirror": "kit_72",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_71",
+      "name": "Panel 71",
+      "x": 127,
+      "y": 546,
+      "w": 109,
+      "h": 100,
+      "mirror": "kit_162",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_162",
+      "name": "Panel 162",
+      "x": 127,
+      "y": 1594,
+      "w": 109,
+      "h": 100,
+      "mirror": "kit_71",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_79",
+      "name": "Pod Bits R 3",
+      "x": 769,
+      "y": 644,
+      "w": 73,
+      "h": 111,
+      "mirror": "kit_149",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_149",
+      "name": "Pod Bits L 3",
+      "x": 769,
+      "y": 1485,
+      "w": 73,
+      "h": 111,
+      "mirror": "kit_79",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_80",
+      "name": "Panel 80",
+      "x": 178,
+      "y": 649,
+      "w": 100,
+      "h": 78,
+      "mirror": "kit_156",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_156",
+      "name": "Panel 156",
+      "x": 178,
+      "y": 1513,
+      "w": 100,
+      "h": 78,
+      "mirror": "kit_80",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_81",
+      "name": "Panel 81",
+      "x": 636,
+      "y": 654,
+      "w": 82,
+      "h": 36,
+      "mirror": "kit_157",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_157",
+      "name": "Panel 157",
+      "x": 636,
+      "y": 1550,
+      "w": 82,
+      "h": 36,
+      "mirror": "kit_81",
+      "mirrorKind": "flipV"
+    }
+  ],
+  "views": []
+}

@@ -1,0 +1,132 @@
+{
+  "format": "clearcoat-measurements/1",
+  "size": 2048,
+  "car": "Aston Martin Valkyrie GTP",
+  "regions": [
+    {
+      "id": "kit_99_a",
+      "name": "Body · upper",
+      "x": 7,
+      "y": 754,
+      "w": 1837,
+      "h": 579.0,
+      "mirror": "kit_99_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_99_b",
+      "name": "Body · lower",
+      "x": 7,
+      "y": 1333.0,
+      "w": 1837,
+      "h": 579.0,
+      "mirror": "kit_99_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_18_a",
+      "name": "Roof · upper",
+      "x": 7,
+      "y": 114,
+      "w": 1033,
+      "h": 253.5,
+      "mirror": "kit_18_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_18_b",
+      "name": "Roof · lower",
+      "x": 7,
+      "y": 367.5,
+      "w": 1033,
+      "h": 253.5,
+      "mirror": "kit_18_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_89",
+      "name": "Front Fender R",
+      "x": 45,
+      "y": 632,
+      "w": 811,
+      "h": 308,
+      "mirror": "kit_196",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_196",
+      "name": "Front Fender L",
+      "x": 45,
+      "y": 1726,
+      "w": 811,
+      "h": 308,
+      "mirror": "kit_89",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_37",
+      "name": "Fin R",
+      "x": 1010,
+      "y": 170,
+      "w": 698,
+      "h": 196,
+      "mirror": "kit_57",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_57",
+      "name": "Fin L",
+      "x": 1010,
+      "y": 369,
+      "w": 698,
+      "h": 196,
+      "mirror": "kit_37",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_88",
+      "name": "Sill R",
+      "x": 839,
+      "y": 625,
+      "w": 803,
+      "h": 147,
+      "mirror": "kit_224",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_224",
+      "name": "Sill L",
+      "x": 839,
+      "y": 1894,
+      "w": 803,
+      "h": 147,
+      "mirror": "kit_88",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_63",
+      "name": "Endplate L",
+      "x": 1530,
+      "y": 475,
+      "w": 251,
+      "h": 412
+    },
+    {
+      "id": "kit_64",
+      "name": "Endplate R",
+      "x": 1790,
+      "y": 475,
+      "w": 251,
+      "h": 412
+    },
+    {
+      "id": "kit_146",
+      "name": "Rear Spine",
+      "x": 1206,
+      "y": 1220,
+      "w": 429,
+      "h": 226
+    }
+  ],
+  "views": []
+}

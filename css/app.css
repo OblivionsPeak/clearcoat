@@ -878,14 +878,31 @@ input  { font-family: inherit; }
 .ask-actions .accent { border-color: var(--orange); color: var(--orange); }
 .ask-actions .accent:hover { background: #221a14; }
 
-/* community region maps browser — same backdrop/panel/list styling */
-#maps-modal {
-  position: fixed; inset: 0; z-index: 60;
-  background: rgba(10, 11, 14, .72);
-  backdrop-filter: blur(4px);
-  display: flex; align-items: center; justify-content: center;
-}
-.maps-panel { max-width: 480px; }
+#community {width:min(920px,96vw);max-height:94vh;overflow:auto;margin:auto;padding:20px;
+  background:var(--panel);color:var(--ink);border:1px solid var(--seam-bright);border-radius:12px;font-size:14px}
+#community::backdrop {background:#040609cf}
+#community header,.cm-tools {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#community header {justify-content:space-between;margin-bottom:14px}
+#community h2 {font:600 26px var(--font-display)}
+#community h3 {font:600 19px var(--font-display)}
+#community p {margin:9px 0;line-height:1.45;color:#c1c9d5;overflow-wrap:anywhere}
+#community .sm-btn {font-size:13px;padding:7px 10px}
+#community select,#cm-search,#maps-list button {background:var(--panel-raise);border:1px solid var(--seam-bright);
+  border-radius:6px;color:var(--ink);padding:9px;text-align:left;min-width:0}
+#cm-search {flex:1;min-width:140px}
+.cm-grid {display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:18px}
+#maps-list {max-height:56vh;overflow:auto;padding-right:5px}
+#maps-list button {display:block;width:100%;margin-bottom:7px;line-height:1.5;overflow-wrap:anywhere}
+#maps-list button:hover {border-color:var(--teal)}
+#maps-list [aria-pressed=true] {border-color:var(--teal);background:#123438}
+#maps-list span {display:block;color:#b7c0cd;font-size:12px}
+#community #cm-status,#community a,#community summary {color:var(--teal)}
+#cm-use {background:var(--teal);color:#081a18}
+#cm-canvas {display:block;width:min(100%,36vh);margin:auto}
+#community details {border-top:1px solid var(--seam-bright);margin-top:14px;padding-top:12px}
+#community summary {cursor:pointer}
+#community [hidden] {display:none!important}
+@media(max-width:680px){.cm-grid{grid-template-columns:1fr}#maps-list{max-height:24vh}}
 .project-list-empty a { color: var(--cyan); }
 
 /* service-worker update notice */
@@ -1045,7 +1062,8 @@ input  { font-family: inherit; }
 .brief-link:hover { text-decoration: underline; }
 /* /BRIEF */
 
-#btn-autodesign { color: var(--teal); border-color: #286058; margin-bottom: 4px; }
+#btn-get-map { display: block; width: 100%; min-height: 27px; }
+#btn-get-map, #btn-autodesign { color: var(--teal); border-color: #286058; margin-bottom: 4px; }
 #ad-dialog { margin: auto; width: min(1120px,95vw); max-height: 94vh; background: var(--panel);
   border: 1px solid var(--seam-bright); border-radius: 12px; color: var(--ink); padding: 20px; }
 #ad-dialog::backdrop { background: #040609cf; }

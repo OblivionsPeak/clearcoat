@@ -1,1 +1,66 @@
-[]
+[
+  {
+    "file": "amvalkyriegtp.measurements.json",
+    "car": "Aston Martin Valkyrie GTP",
+    "kind": "calibration",
+    "label": "Panel bounds & mirrors",
+    "source": "Livery Kit",
+    "note": "Nose points left. Rectangular bounds derived from measured islands. Verify panel edges in the showroom."
+  },
+  {
+    "file": "bmwm4evogt4.measurements.json",
+    "car": "BMW M4 GT4 EVO",
+    "kind": "calibration",
+    "label": "Panel bounds & mirrors",
+    "source": "Livery Kit",
+    "note": "Nose points left. Rectangular bounds derived from measured islands. Verify panel edges in the showroom."
+  },
+  {
+    "file": "cadillacvseriesrgtp.measurements.json",
+    "car": "Cadillac V-Series.R GTP",
+    "kind": "calibration",
+    "label": "Panel bounds & mirrors",
+    "source": "Livery Kit",
+    "note": "Nose points left. Rectangular bounds derived from measured islands. Verify panel edges in the showroom."
+  },
+  {
+    "file": "caterham420r.measurements.json",
+    "car": "Caterham Seven 420R",
+    "kind": "calibration",
+    "label": "Panel bounds & mirrors",
+    "source": "Livery Kit",
+    "note": "Nose points left. Rectangular bounds derived from measured islands. Verify panel edges in the showroom."
+  },
+  {
+    "file": "chevyvettez06rgt3.measurements.json",
+    "car": "Chevrolet Corvette Z06 GT3.R",
+    "kind": "calibration",
+    "label": "Panel bounds & mirrors",
+    "source": "Livery Kit",
+    "note": "Nose points left. Rectangular bounds derived from measured islands. Verify panel edges in the showroom."
+  },
+  {
+    "file": "dallarap217.measurements.json",
+    "car": "Dallara P217 LMP2",
+    "kind": "calibration",
+    "label": "Panel bounds & mirrors",
+    "source": "Livery Kit",
+    "note": "Nose points right. Rectangular bounds derived from measured islands. Verify panel edges in the showroom."
+  },
+  {
+    "file": "p217-rear.seams.json",
+    "car": "Dallara P217 LMP2",
+    "kind": "recipe",
+    "label": "Rear to middle · gentle blend",
+    "source": "Clearcoat · starter",
+    "note": "Based on a local AI suggestion for the volcano wrap. Unverified in the showroom. Inspect both sides before applying."
+  },
+  {
+    "file": "p217-center.seams.json",
+    "car": "Dallara P217 LMP2",
+    "kind": "recipe",
+    "label": "Nose centerline · subtle blend",
+    "source": "Clearcoat · starter",
+    "note": "Manual starting point for mirrored noses. Unverified in the showroom. Inspect both sides before applying."
+  }
+]

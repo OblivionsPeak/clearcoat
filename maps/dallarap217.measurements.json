@@ -1,0 +1,300 @@
+{
+  "format": "clearcoat-measurements/1",
+  "size": 2048,
+  "car": "Dallara P217 LMP2",
+  "regions": [
+    {
+      "id": "kit_115_a",
+      "name": "Flank · upper",
+      "x": 264,
+      "y": 689,
+      "w": 1116,
+      "h": 335.0,
+      "mirror": "kit_115_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_115_b",
+      "name": "Flank · lower",
+      "x": 264,
+      "y": 1024.0,
+      "w": 1116,
+      "h": 335.0,
+      "mirror": "kit_115_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_69",
+      "name": "Deck L",
+      "x": 266,
+      "y": 417,
+      "w": 1189,
+      "h": 294,
+      "mirror": "kit_162",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_162",
+      "name": "Deck R",
+      "x": 266,
+      "y": 1337,
+      "w": 1189,
+      "h": 294,
+      "mirror": "kit_69",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_25",
+      "name": "Sill L",
+      "x": 641,
+      "y": 185,
+      "w": 1220,
+      "h": 244,
+      "mirror": "kit_208",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_208",
+      "name": "Sill R",
+      "x": 641,
+      "y": 1619,
+      "w": 1220,
+      "h": 244,
+      "mirror": "kit_25",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_6",
+      "name": "Outer Deck L",
+      "x": 412,
+      "y": 14,
+      "w": 609,
+      "h": 248,
+      "mirror": "kit_222",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_222",
+      "name": "Outer Deck R",
+      "x": 412,
+      "y": 1786,
+      "w": 609,
+      "h": 248,
+      "mirror": "kit_6",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_109",
+      "name": "Fender Top L",
+      "x": 1440,
+      "y": 546,
+      "w": 568,
+      "h": 254,
+      "mirror": "kit_158",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_158",
+      "name": "Fender Top R",
+      "x": 1440,
+      "y": 1248,
+      "w": 568,
+      "h": 254,
+      "mirror": "kit_109",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_40",
+      "name": "Rear Fender L",
+      "x": 267,
+      "y": 272,
+      "w": 595,
+      "h": 204,
+      "mirror": "kit_200",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_200",
+      "name": "Rear Fender R",
+      "x": 267,
+      "y": 1572,
+      "w": 595,
+      "h": 204,
+      "mirror": "kit_40",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_125_a",
+      "name": "Nose · upper",
+      "x": 1605,
+      "y": 787,
+      "w": 425,
+      "h": 237.0,
+      "mirror": "kit_125_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_125_b",
+      "name": "Nose · lower",
+      "x": 1605,
+      "y": 1024.0,
+      "w": 425,
+      "h": 237.0,
+      "mirror": "kit_125_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_167",
+      "name": "Wing 2",
+      "x": 41,
+      "y": 1417,
+      "w": 152,
+      "h": 609
+    },
+    {
+      "id": "kit_130_a",
+      "name": "Screen · upper",
+      "x": 1445,
+      "y": 832,
+      "w": 248,
+      "h": 192.0,
+      "mirror": "kit_130_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_130_b",
+      "name": "Screen · lower",
+      "x": 1445,
+      "y": 1024.0,
+      "w": 248,
+      "h": 192.0,
+      "mirror": "kit_130_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_5",
+      "name": "Wing 1",
+      "x": 19,
+      "y": 13,
+      "w": 78,
+      "h": 609
+    },
+    {
+      "id": "kit_116",
+      "name": "Wing 3",
+      "x": 37,
+      "y": 704,
+      "w": 74,
+      "h": 641
+    },
+    {
+      "id": "kit_114",
+      "name": "Endplate B",
+      "x": 121,
+      "y": 679,
+      "w": 131,
+      "h": 344
+    },
+    {
+      "id": "kit_142",
+      "name": "Endplate A",
+      "x": 121,
+      "y": 1027,
+      "w": 130,
+      "h": 344
+    },
+    {
+      "id": "kit_124",
+      "name": "Panel 124",
+      "x": 280,
+      "y": 777,
+      "w": 123,
+      "h": 184,
+      "mirror": "kit_146",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_146",
+      "name": "Rear Bits 1",
+      "x": 280,
+      "y": 1087,
+      "w": 123,
+      "h": 184,
+      "mirror": "kit_124",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_76",
+      "name": "Wing 4",
+      "x": 112,
+      "y": 452,
+      "w": 99,
+      "h": 181
+    },
+    {
+      "id": "kit_135_a",
+      "name": "Scoop · upper",
+      "x": 1337,
+      "y": 901,
+      "w": 119,
+      "h": 123.0,
+      "mirror": "kit_135_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_135_b",
+      "name": "Scoop · lower",
+      "x": 1337,
+      "y": 1024.0,
+      "w": 119,
+      "h": 123.0,
+      "mirror": "kit_135_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_136_a",
+      "name": "Rear Bits 2 · upper",
+      "x": 296,
+      "y": 912,
+      "w": 105,
+      "h": 112.0,
+      "mirror": "kit_136_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_136_b",
+      "name": "Rear Bits 2 · lower",
+      "x": 296,
+      "y": 1024.0,
+      "w": 105,
+      "h": 112.0,
+      "mirror": "kit_136_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_1",
+      "name": "Mirrors 1",
+      "x": 1246,
+      "y": 7,
+      "w": 238,
+      "h": 49
+    },
+    {
+      "id": "kit_10",
+      "name": "Mirrors 2",
+      "x": 1472,
+      "y": 35,
+      "w": 238,
+      "h": 49
+    },
+    {
+      "id": "kit_39",
+      "name": "Wing 5",
+      "x": 126,
+      "y": 261,
+      "w": 68,
+      "h": 170
+    }
+  ],
+  "views": []
+}

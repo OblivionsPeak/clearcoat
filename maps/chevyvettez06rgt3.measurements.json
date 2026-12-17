@@ -1,0 +1,256 @@
+{
+  "format": "clearcoat-measurements/1",
+  "size": 2048,
+  "car": "Chevrolet Corvette Z06 GT3.R",
+  "regions": [
+    {
+      "id": "kit_129_a",
+      "name": "Body · upper",
+      "x": 645,
+      "y": 757,
+      "w": 1212,
+      "h": 602.0,
+      "mirror": "kit_129_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_129_b",
+      "name": "Body · lower",
+      "x": 645,
+      "y": 1359.0,
+      "w": 1212,
+      "h": 602.0,
+      "mirror": "kit_129_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_108",
+      "name": "Quarter R",
+      "x": 894,
+      "y": 680,
+      "w": 1133,
+      "h": 360,
+      "mirror": "kit_167",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_167",
+      "name": "Quarter L",
+      "x": 894,
+      "y": 1678,
+      "w": 1133,
+      "h": 360,
+      "mirror": "kit_108",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_142_a",
+      "name": "Front · upper",
+      "x": 11,
+      "y": 816,
+      "w": 634,
+      "h": 543.0,
+      "mirror": "kit_142_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_142_b",
+      "name": "Front · lower",
+      "x": 11,
+      "y": 1359.0,
+      "w": 634,
+      "h": 543.0,
+      "mirror": "kit_142_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_5",
+      "name": "Rear Bumper",
+      "x": 1148,
+      "y": 7,
+      "w": 866,
+      "h": 364
+    },
+    {
+      "id": "kit_84",
+      "name": "Wing Under",
+      "x": 1381,
+      "y": 485,
+      "w": 658,
+      "h": 150
+    },
+    {
+      "id": "kit_85",
+      "name": "Wing Top",
+      "x": 717,
+      "y": 486,
+      "w": 658,
+      "h": 143
+    },
+    {
+      "id": "kit_133",
+      "name": "Bumper Side R",
+      "x": 164,
+      "y": 779,
+      "w": 359,
+      "h": 174,
+      "mirror": "kit_180",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_180",
+      "name": "Bumper Side L",
+      "x": 164,
+      "y": 1765,
+      "w": 359,
+      "h": 174,
+      "mirror": "kit_133",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_151_a",
+      "name": "Hood Centre · upper",
+      "x": 315,
+      "y": 1189,
+      "w": 287,
+      "h": 170.0,
+      "mirror": "kit_151_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_151_b",
+      "name": "Hood Centre · lower",
+      "x": 315,
+      "y": 1359.0,
+      "w": 287,
+      "h": 170.0,
+      "mirror": "kit_151_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_135",
+      "name": "Panel 135",
+      "x": 9,
+      "y": 795,
+      "w": 179,
+      "h": 242,
+      "mirror": "kit_168",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_168",
+      "name": "Panel 168",
+      "x": 9,
+      "y": 1681,
+      "w": 179,
+      "h": 242,
+      "mirror": "kit_135",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_42",
+      "name": "Rear Centre",
+      "x": 1447,
+      "y": 201,
+      "w": 268,
+      "h": 121
+    },
+    {
+      "id": "kit_149",
+      "name": "Banner Strips 1",
+      "x": 770,
+      "y": 1128,
+      "w": 65,
+      "h": 462
+    },
+    {
+      "id": "kit_150",
+      "name": "Banner Strips 2",
+      "x": 690,
+      "y": 1129,
+      "w": 65,
+      "h": 460
+    },
+    {
+      "id": "kit_148_a",
+      "name": "Panel 148 · upper",
+      "x": 1855,
+      "y": 1114,
+      "w": 99,
+      "h": 245.0,
+      "mirror": "kit_148_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_148_b",
+      "name": "Panel 148 · lower",
+      "x": 1855,
+      "y": 1359.0,
+      "w": 99,
+      "h": 245.0,
+      "mirror": "kit_148_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_143",
+      "name": "Panel 143",
+      "x": 1703,
+      "y": 821,
+      "w": 177,
+      "h": 99,
+      "mirror": "kit_185",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_185",
+      "name": "Panel 185",
+      "x": 1703,
+      "y": 1798,
+      "w": 177,
+      "h": 99,
+      "mirror": "kit_143",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_145",
+      "name": "Panel 145",
+      "x": 1893,
+      "y": 1046,
+      "w": 113,
+      "h": 91,
+      "mirror": "kit_165",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_165",
+      "name": "Panel 165",
+      "x": 1893,
+      "y": 1581,
+      "w": 113,
+      "h": 91,
+      "mirror": "kit_145",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_134",
+      "name": "Panel 134",
+      "x": 1343,
+      "y": 780,
+      "w": 70,
+      "h": 134,
+      "mirror": "kit_186",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_186",
+      "name": "Panel 186",
+      "x": 1343,
+      "y": 1804,
+      "w": 70,
+      "h": 134,
+      "mirror": "kit_134",
+      "mirrorKind": "flipV"
+    }
+  ],
+  "views": []
+}

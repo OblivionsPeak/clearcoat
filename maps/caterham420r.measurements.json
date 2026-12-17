@@ -1,0 +1,140 @@
+{
+  "format": "clearcoat-measurements/1",
+  "size": 2048,
+  "car": "Caterham Seven 420R",
+  "regions": [
+    {
+      "id": "kit_12",
+      "name": "Side R",
+      "x": 33,
+      "y": 477,
+      "w": 1993,
+      "h": 443,
+      "mirror": "kit_136",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_136",
+      "name": "Side L",
+      "x": 33,
+      "y": 1600,
+      "w": 1993,
+      "h": 443,
+      "mirror": "kit_12",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_50_a",
+      "name": "Hood · upper",
+      "x": 13,
+      "y": 962,
+      "w": 1185,
+      "h": 298.0,
+      "mirror": "kit_50_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_50_b",
+      "name": "Hood · lower",
+      "x": 13,
+      "y": 1260.0,
+      "w": 1185,
+      "h": 298.0,
+      "mirror": "kit_50_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_1",
+      "name": "Rear Wings 1",
+      "x": 516,
+      "y": 8,
+      "w": 865,
+      "h": 243
+    },
+    {
+      "id": "kit_4",
+      "name": "Rear Wings 2",
+      "x": 516,
+      "y": 257,
+      "w": 865,
+      "h": 243
+    },
+    {
+      "id": "kit_41_a",
+      "name": "Rear Deck · upper",
+      "x": 1220,
+      "y": 943,
+      "w": 333,
+      "h": 317.0,
+      "mirror": "kit_41_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_41_b",
+      "name": "Rear Deck · lower",
+      "x": 1220,
+      "y": 1260.0,
+      "w": 333,
+      "h": 317.0,
+      "mirror": "kit_41_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_3",
+      "name": "Front Wings 1",
+      "x": 39,
+      "y": 51,
+      "w": 467,
+      "h": 186
+    },
+    {
+      "id": "kit_5",
+      "name": "Front Wings 2",
+      "x": 39,
+      "y": 271,
+      "w": 467,
+      "h": 186
+    },
+    {
+      "id": "kit_42_a",
+      "name": "Rear Panel · upper",
+      "x": 1568,
+      "y": 943,
+      "w": 231,
+      "h": 317.0,
+      "mirror": "kit_42_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_42_b",
+      "name": "Rear Panel · lower",
+      "x": 1568,
+      "y": 1260.0,
+      "w": 231,
+      "h": 317.0,
+      "mirror": "kit_42_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_21",
+      "name": "Sill R",
+      "x": 234,
+      "y": 855,
+      "w": 1033,
+      "h": 54,
+      "mirror": "kit_137",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_137",
+      "name": "Sill L",
+      "x": 234,
+      "y": 1611,
+      "w": 1033,
+      "h": 54,
+      "mirror": "kit_21",
+      "mirrorKind": "flipV"
+    }
+  ],
+  "views": []
+}

@@ -104,6 +104,10 @@ Unit tests (node only, no dependencies): `npm test` runs `node --test` over `tes
 - Studio improvements — car-shaped geometry, more environments
 - Project gallery / shareable templates
 
+## Community Library
+
+Open **Template → Community Library** to browse car calibrations, panel maps and P217 seam recipes. Review the overlay before adding panels or preview a recipe on your own illustrated wrap. **Import JSON** saves private copies in this browser. **Check GitHub** reads the latest catalog. See the [library guide](maps/README.md) to contribute measurements or repair settings for review.
+
 ## Pearl finishes
 
 Select a base coat or layer, choose **Pearl**, then compare **Classic**, **Deep** and **Soft**. Classic keeps the previous values. Deep narrows the underlying reflection and reduces clearcoat shine. Soft uses less metallic reflection for detailed art. These presets change only the three spec channels and retain your Tint. If the layer is set to Paint only, turn that off to export the finish. Check the same camera angle and lighting in iRacing before choosing a preset.

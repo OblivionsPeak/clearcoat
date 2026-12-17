@@ -1,0 +1,204 @@
+{
+  "format": "clearcoat-measurements/1",
+  "size": 2048,
+  "car": "BMW M4 GT4 EVO",
+  "regions": [
+    {
+      "id": "kit_1",
+      "name": "Side R",
+      "x": 324,
+      "y": 13,
+      "w": 1653,
+      "h": 544,
+      "mirror": "kit_12",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_12",
+      "name": "Side L",
+      "x": 324,
+      "y": 973,
+      "w": 1653,
+      "h": 544,
+      "mirror": "kit_1",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_7_a",
+      "name": "Hood · upper",
+      "x": 283,
+      "y": 453,
+      "w": 543,
+      "h": 312.0,
+      "mirror": "kit_7_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_7_b",
+      "name": "Hood · lower",
+      "x": 283,
+      "y": 765.0,
+      "w": 543,
+      "h": 312.0,
+      "mirror": "kit_7_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_8_a",
+      "name": "Roof · upper",
+      "x": 804,
+      "y": 530,
+      "w": 628,
+      "h": 235.0,
+      "mirror": "kit_8_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_8_b",
+      "name": "Roof · lower",
+      "x": 804,
+      "y": 765.0,
+      "w": 628,
+      "h": 235.0,
+      "mirror": "kit_8_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_4_a",
+      "name": "Front · upper",
+      "x": 7,
+      "y": 281,
+      "w": 267,
+      "h": 484.0,
+      "mirror": "kit_4_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_4_b",
+      "name": "Front · lower",
+      "x": 7,
+      "y": 765.0,
+      "w": 267,
+      "h": 484.0,
+      "mirror": "kit_4_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_21",
+      "name": "Wing Top Or Under 2",
+      "x": 292,
+      "y": 1446,
+      "w": 159,
+      "h": 580
+    },
+    {
+      "id": "kit_23",
+      "name": "Wing Top Or Under 1",
+      "x": 147,
+      "y": 1449,
+      "w": 156,
+      "h": 577
+    },
+    {
+      "id": "kit_6_a",
+      "name": "Rear Bumper · upper",
+      "x": 1816,
+      "y": 419,
+      "w": 219,
+      "h": 346.0,
+      "mirror": "kit_6_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_6_b",
+      "name": "Rear Bumper · lower",
+      "x": 1816,
+      "y": 765.0,
+      "w": 219,
+      "h": 346.0,
+      "mirror": "kit_6_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_10_a",
+      "name": "Rear Deck · upper",
+      "x": 1426,
+      "y": 541,
+      "w": 189,
+      "h": 224.0,
+      "mirror": "kit_10_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_10_b",
+      "name": "Rear Deck · lower",
+      "x": 1426,
+      "y": 765.0,
+      "w": 189,
+      "h": 224.0,
+      "mirror": "kit_10_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_11_a",
+      "name": "Tailgate · upper",
+      "x": 1735,
+      "y": 548,
+      "w": 100,
+      "h": 217.0,
+      "mirror": "kit_11_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_11_b",
+      "name": "Tailgate · lower",
+      "x": 1735,
+      "y": 765.0,
+      "w": 100,
+      "h": 217.0,
+      "mirror": "kit_11_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_9_a",
+      "name": "Boot Lip · upper",
+      "x": 1632,
+      "y": 532,
+      "w": 81,
+      "h": 233.0,
+      "mirror": "kit_9_b",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_9_b",
+      "name": "Boot Lip · lower",
+      "x": 1632,
+      "y": 765.0,
+      "w": 81,
+      "h": 233.0,
+      "mirror": "kit_9_a",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_5",
+      "name": "Headlight Strip R",
+      "x": 247,
+      "y": 336,
+      "w": 85,
+      "h": 183,
+      "mirror": "kit_13",
+      "mirrorKind": "flipV"
+    },
+    {
+      "id": "kit_13",
+      "name": "Headlight Strip L",
+      "x": 247,
+      "y": 1011,
+      "w": 85,
+      "h": 183,
+      "mirror": "kit_5",
+      "mirrorKind": "flipV"
+    }
+  ],
+  "views": []
+}

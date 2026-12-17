@@ -23,7 +23,7 @@
       <path d="M16 22 L24 8 H26 L18 22 Z" fill="#e8e6e1"/>
     </svg>
     <span class="brand-name">CLEARCOAT</span>
-    <span class="brand-sub">livery workbench <span id="app-version">v0.73.0</span></span>
+    <span class="brand-sub">livery workbench <span id="app-version">v0.74.1</span></span>
   </div>
 
   <input id="project-name" class="project-name" type="text" value="untitled livery" spellcheck="false" aria-label="Project name">
@@ -73,6 +73,7 @@
   <aside id="panel-layers">
     <section class="panel-block">
       <h2 class="panel-title">Template</h2>
+      <button id="btn-get-map" class="sm-btn wide">Community Library</button>
       <div class="template-row">
         <button id="btn-load-template" class="sm-btn wide">Load template (PSD/PNG)…</button>
         <button id="btn-clear-template" class="sm-btn icon" title="Remove template" hidden>✕</button>
@@ -95,7 +96,6 @@
       <div class="template-row" style="margin-top:8px">
         <button id="btn-load-regions" class="sm-btn wide" title="Load a region map (.json) — labels the sheet's panels for hover labels, the Regions overlay, and one-click Mirror">Load map…</button>
         <button class="sm-btn" id="cal-open">Calibrate</button>
-        <button id="btn-get-map" class="sm-btn" title="Browse community region maps shared on GitHub and load one for your car">Get map…</button>
         <button id="btn-clear-regions" class="sm-btn icon" title="Remove region map" hidden>✕</button>
       </div>
       <div class="template-row" id="region-map-info" style="margin-top:6px; align-items:center" hidden>
@@ -667,15 +667,31 @@
   </div>
 </div>
 
-<div id="maps-modal" hidden>
-  <div class="library-panel maps-panel">
-    <h2 class="panel-title">Community region maps
-      <span class="title-actions"><button id="maps-close" class="sm-btn icon" title="Close (Esc)">✕</button></span>
-    </h2>
-    <p class="hint" style="margin-top:0">Region maps shared by other Clearcoat users — one per car, fetched from GitHub. Pick yours to get panel labels and Mirror support.</p>
-    <ul id="maps-list" class="project-list"></ul>
+<dialog id="community" aria-labelledby="community-title">
+  <header><h2 id="community-title">Community Library</h2><button class="sm-btn" id="maps-close">Close</button></header>
+  <div class="cm-tools">
+    <input type="search" id="cm-search" aria-label="Search library" placeholder="Search cars or titles">
+    <select id="cm-type" aria-label="Library category"><option value="">All entries</option><option value="calibration">Calibrations</option><option value="map">Panel maps</option><option value="recipe">Seam recipes</option><option value="local">My imports</option></select>
+    <button class="sm-btn" id="cm-refresh">Check GitHub</button>
+    <button class="sm-btn" id="cm-import">Import JSON…</button>
+    <input type="file" id="cm-files" multiple accept=".json" hidden>
   </div>
-</div>
+  <p id="cm-status" role="status"></p>
+  <div class="cm-grid">
+    <div id="maps-list" aria-label="Library entries"></div>
+    <section id="cm-preview" hidden>
+      <h3 id="cm-title"></h3>
+      <p id="cm-info"></p>
+      <canvas id="cm-canvas" width="480" height="480" aria-label="Panel outlines or approximate repair areas"></canvas>
+      <p id="cm-note"></p>
+      <div class="cm-tools"><button class="sm-btn" id="cm-use">Preview</button><button class="sm-btn" id="cm-download">Download JSON</button><button class="sm-btn" id="cm-remove" hidden>Forget import</button></div>
+    </section>
+  </div>
+  <details><summary>Contribute a calibration or seam correction</summary>
+    <p>Use Download measurements in Calibrate, Export map in Template or Save recipe in Seam repair. Import the JSON here to check it, then download the cleaned copy. Review car and panel names for private details.</p>
+    <p>Attach the cleaned JSON to a <a href="https://github.com/OblivionsPeak/clearcoat/issues/new?template=community.md" target="_blank" rel="noopener">public GitHub submission ↗</a> for review. Include the car, what you tested and any limitations. Nothing is uploaded automatically.</p>
+  </details>
+</dialog>
 
 <div id="ask-modal" hidden>
   <div class="library-panel ask-panel">

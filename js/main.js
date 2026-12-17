@@ -2740,7 +2740,7 @@ function mirrorSelected() {
     return;
   }
   if (!doc.regionMap) {
-    status('Mirror Clone needs a region map — it has to know which panel mirrors which. Template panel → "Get map…", or switch on Annotate and drag rectangles over the panels yourself.', 'err');
+    status('Mirror Clone needs a region map — it has to know which panel mirrors which. Template panel → "Community Library", or switch on Annotate and drag rectangles over the panels yourself.', 'err');
     return;
   }
   const made = [];
@@ -2999,7 +2999,7 @@ $('region-mirrored').addEventListener('change', () => {
     : `${r.name} ⇄ ${m.name}: mirror-image twins — Mirror Clone flips the copy.`, 'ok');
 });
 
-// shared by the file loader and the community "Get map…" flow — validates,
+// shared by the file loader and the Community Library — validates,
 // applies to the doc, and syncs everything that watches the region map
 function applyRegionMap(data) {
   doc.regionMap = parseRegionMap(data);
@@ -3022,104 +3022,35 @@ $('file-regions').addEventListener('change', async (e) => {
   }
 });
 
-// ---------- community region maps (maps/ on GitHub) ----------
+import {wireCommunity} from './community.js';
 
-const MAPS_RAW_BASE = 'https://raw.githubusercontent.com/OblivionsPeak/clearcoat/main/maps/';
-const MAPS_FOLDER_URL = 'https://github.com/OblivionsPeak/clearcoat/tree/main/maps';
-const mapsModal = $('maps-modal');
-
-async function fetchMapsJson(file) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 5000);
-  try {
-    const res = await fetch(MAPS_RAW_BASE + file, { signal: ctrl.signal, cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    return await res.json();
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-function mapsListMessage(text, withLink) {
-  const list = $('maps-list');
-  list.innerHTML = '';
-  const li = document.createElement('li');
-  li.className = 'project-list-empty';
-  li.textContent = text;
-  if (withLink) {
-    li.append(' ');
-    const a = document.createElement('a');
-    a.href = MAPS_FOLDER_URL;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.textContent = 'maps folder ↗';
-    li.appendChild(a);
-  }
-  list.appendChild(li);
-}
-
-async function openMapsModal() {
-  mapsModal.hidden = false;
-  mapsListMessage('Fetching map list…');
-  let index;
-  try {
-    index = await fetchMapsJson('index.json');
-    if (!Array.isArray(index)) throw new Error('bad index');
-  } catch {
-    mapsListMessage('Could not reach GitHub for the map list — you may be offline. Try again later, or load a map from a file instead.');
-    return;
-  }
-  if (mapsModal.hidden) return; // closed while fetching
-  if (!index.length) {
-    mapsListMessage('No community maps yet — use Annotate to map your car and contribute yours!', true);
-    return;
-  }
-  const list = $('maps-list');
-  list.innerHTML = '';
-  for (const entry of index) {
-    if (!entry || typeof entry.file !== 'string') continue;
-    const label = typeof entry.label === 'string' && entry.label ? entry.label : entry.file;
-    const li = document.createElement('li');
-    li.className = 'project-item';
-
-    const info = document.createElement('div');
-    info.className = 'project-info';
-    const name = document.createElement('span');
-    name.className = 'pname';
-    name.textContent = label;
-    const car = document.createElement('span');
-    car.className = 'ptime mono';
-    car.textContent = typeof entry.car === 'string' ? entry.car : '';
-    info.append(name, car);
-
-    const load = document.createElement('button');
-    load.className = 'sm-btn';
-    load.textContent = 'Load';
-    load.addEventListener('click', async () => {
-      load.disabled = true;
-      load.textContent = 'Loading…';
-      try {
-        applyRegionMap(await fetchMapsJson(entry.file));
-        closeMapsModal();
-        status(`Loaded region map for ${label}`, 'ok');
-      } catch (err) {
-        load.disabled = false;
-        load.textContent = 'Load';
-        status(`Could not load the map for ${label}: ` + (err.name === 'AbortError' ? 'timed out — you may be offline' : err.message || 'fetch failed'), 'err');
+wireCommunity($,{
+  download:downloadBlob,
+  open({kind,car,data},library){
+    if(doc.target!=='car'){
+      $('cm-status').textContent='Switch the paint target to Car before using this entry.';
+      return;
+    }
+    if(kind==='recipe'){
+      if(!matchesArt(doc.layers,sections) || doc.layers.some(l=>l.visible && l.name==='Seam repair · P217')){
+        $('cm-status').textContent='Open a P217 Illustrated project with all four original pairs and hide any previous repair. You can still download this recipe.';
+        return;
       }
-    });
-
-    li.append(info, load);
-    list.appendChild(li);
+      library.close();
+      openRepair(data);
+    } else if(kind==='calibration'){
+      library.close();
+      openCalibration(data);
+    } else {
+      if(doc.regionMap && !confirm('Replace the current panel map with '+car+'? Undo restores your map.'))return;
+      captureHistory();
+      applyRegionMap(data);
+      setRegionsView(true);
+      captureHistory();
+      library.close();
+      status('Loaded '+car+' panel map.','ok');
+    }
   }
-}
-
-function closeMapsModal() { mapsModal.hidden = true; }
-
-$('btn-get-map').addEventListener('click', openMapsModal);
-$('maps-close').addEventListener('click', closeMapsModal);
-mapsModal.addEventListener('click', (e) => {
-  if (e.target === mapsModal) closeMapsModal(); // backdrop click
 });
 
 $('btn-clear-regions').addEventListener('click', () => {
@@ -3833,7 +3764,7 @@ $('btn-help').addEventListener('click', () => { $('help-modal').hidden = false; 
 $('help-close').addEventListener('click', () => { $('help-modal').hidden = true; });
 $('help-modal').addEventListener('click', (e) => { if (e.target === $('help-modal')) $('help-modal').hidden = true; });
 window.addEventListener('keydown', (e) => {
-  if ($('seam').open || $('ad-dialog').open || $('cal').open) return;
+  if ($('community').open || $('seam').open || $('ad-dialog').open || $('cal').open) return;
   if (e.key === 'F1') { e.preventDefault(); $('help-modal').hidden = !$('help-modal').hidden; }
 });
 
@@ -4850,12 +4781,12 @@ $('file-tga').addEventListener('change', async (e) => {
 // Delete removing layers behind the Projects modal). Esc still passes
 // through — the Escape branch below is what closes them.
 function anyModalOpen() {
-  return ['help-modal', 'projects-modal', 'maps-modal', 'library-modal', 'texture-modal', 'carpattern-modal', 'brief-modal' /* BRIEF */, 'advisor-modal', 'ask-modal']
+  return ['help-modal', 'projects-modal', 'library-modal', 'texture-modal', 'carpattern-modal', 'brief-modal' /* BRIEF */, 'advisor-modal', 'ask-modal']
     .some(id => { const el = document.getElementById(id); return el && !el.hidden; });
 }
 
 window.addEventListener('keydown', (e) => {
-  if ($('seam').open || $('ad-dialog').open || $('cal').open) return;
+  if ($('community').open || $('seam').open || $('ad-dialog').open || $('cal').open) return;
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (anyModalOpen() && e.key !== 'Escape' && e.key !== 'F1') return;
@@ -4873,7 +4804,6 @@ window.addEventListener('keydown', (e) => {
     if (!$('help-modal').hidden) { $('help-modal').hidden = true; return; }
     if (!projectsModal.hidden) { closeProjects(); return; }
     if (!$('brief-modal').hidden) { closeBrief(); return; } // BRIEF
-    if (!mapsModal.hidden) { closeMapsModal(); return; }
     if (!libraryModal.hidden) { closeLibrary(); return; }
     if (!textureModal.hidden) { closeTextures(); return; }
     if (!carPatternModal.hidden) { closeCarPatternPicker(); return; }
@@ -5790,7 +5720,7 @@ $('ai-create').onclick=async()=>{
 
 import {panels,wirePanels,drawGrid,scan,center} from './calibrate.js';
 const cal=$('cal');
-let detected,views;
+let detected,views,libraryCar;
 const note=text=>{ $('cal-message').textContent=text; };
 function gridCanvas(){
   const c=document.createElement('canvas');
@@ -5812,7 +5742,7 @@ function drawCalibration(){
   for(const r of detected.regions){
     ctx.strokeStyle=r.mirror?'#38c5c0':'#ffc375';
     ctx.strokeRect(r.x,r.y,r.w,r.h);
-    ctx.fillStyle='#fff';ctx.fillText(r.name.slice(6),r.x+6,r.y+33);
+    ctx.fillStyle='#fff';ctx.fillText(r.name.replace(/^Panel /,''),r.x+6,r.y+33,Math.max(1,r.w-10));
   }
   for(const view of views) for(const tag of view.tags){
     const [x,y]=center(tag.id);
@@ -5822,6 +5752,7 @@ function drawCalibration(){
 }
 $('cal-open').onclick=()=>{
   views=[];
+  libraryCar=null;
   const mask=doc.paintMask;
   let wire;
   if(doc.template){
@@ -5842,6 +5773,16 @@ $('cal-open').onclick=()=>{
   note('Only complete tags can be matched. Screenshots stay on this device.');
   drawCalibration();cal.showModal();
 };
+function openCalibration(data){
+  views=data.views;
+  libraryCar=data.car;
+  detected={regions:data.regions,at:(x,y)=>regionAt(data,x,y)};
+  $('cal-summary').textContent=libraryCar+' · '+data.regions.length+' panels · '+views.length+' grid views';
+  $('cal-apply').disabled=!data.regions.length;
+  note('Compare the outlines with your template. Add panels keeps existing labels. Orange dots mark saved grid matches.');
+  drawCalibration();
+  cal.showModal();
+}
 $('cal-close').onclick=()=>cal.close();
 $('cal-download').onclick=()=>downloadBlob(canvasToTGA(gridCanvas()),'clearcoat-calibration.tga');
 $('cal-files').onchange=async e=>{
@@ -5870,12 +5811,14 @@ $('cal-files').onchange=async e=>{
   }
 };
 $('cal-export').onclick=()=>{
-  const data={format:'clearcoat-measurements/1',size:SIZE,car:doc.regionMap?.car||doc.patternCar,
+  const data={format:'clearcoat-measurements/1',size:SIZE,car:libraryCar||doc.regionMap?.car||doc.patternCar,
     regions:detected.regions,views};
   downloadBlob(new Blob([JSON.stringify(data)],{type:'application/json'}),'clearcoat-measurements.json');
 };
 $('cal-apply').onclick=()=>{
-  const map=doc.regionMap||createRegionMap(doc.patternCar||'Template');
+  const map=doc.regionMap||createRegionMap(libraryCar||doc.patternCar||'Template');
+  if(libraryCar && (doc.regionMap || doc.patternCar) && (doc.regionMap?.car||doc.patternCar)!==libraryCar &&
+    !confirm('Add '+libraryCar+' panels to the current car '+(doc.regionMap?.car||doc.patternCar)+'? Only continue if these are the same car.'))return;
   const additions=detected.regions.filter(r=>!regionById(map,r.id));
   if(!additions.length){note('These panel IDs are already present.');return;}
   const ids=new Set(additions.map(r=>r.id));
@@ -5883,6 +5826,7 @@ $('cal-apply').onclick=()=>{
   captureHistory();
   applyRegionMap({...map,regions:[...regions,...map.regions]});
   captureHistory();
+  setRegionsView(true);
   note('Added '+regions.length+' panel bounds. Existing sponsor and number zones take priority.');
 };
 $('cal-return').onclick=async()=>{
@@ -6012,6 +5956,7 @@ async function runIllustration(indices){
   }
 }
 
+let openRepair;
 import {zones,inspectView,matchesArt,makeCanvas,buildPatch,protectPoint,readRecipe} from './seams.js';
 
 {
@@ -6050,7 +5995,8 @@ import {zones,inspectView,matchesArt,makeCanvas,buildPatch,protectPoint,readReci
     $('seam-apply').disabled=$('seam-save').disabled=!patch;
     show();
   }
-  $('seam-open').onclick=()=>{
+  $('seam-open').onclick=()=>openRepair();
+  openRepair=shared=>{
     if(!matchesArt(doc.layers,sections)){
       status('Seam repair needs all four P217 Illustrated pairs in their original positions at the bottom of the stack.','warn');
       return;
@@ -6066,9 +6012,10 @@ import {zones,inspectView,matchesArt,makeCanvas,buildPatch,protectPoint,readReci
     controller=new AbortController();
     protect=[];
     controls.disabled=false;
-    boxes.forEach(b=>b.checked=false);
+    boxes.forEach(b=>b.checked=shared?.zones.includes(b.value)??false);
+    if(shared){protect=shared.protect;$('seam-power').value=shared.strength;}
     $('seam-view').value='mask';
-    note('Select views for local AI suggestions or choose joins manually. Upper layers are hidden here.'+
+    note((shared?'Review this library recipe on both sides before applying.':'Select views for local AI suggestions or choose joins manually. Upper layers are hidden here.')+
       ($('live-sync').checked?' Live sync is on. Applying will sync the paint.':''));
     update();
     dialog.showModal();

@@ -6,7 +6,7 @@
 // the reload that activates it. If VERSION doesn't change, returning users
 // keep being served the old cached shell.
 
-const VERSION = 'v0.73.0';
+const VERSION = 'v0.74.1';
 const CACHE = 'clearcoat-' + VERSION;
 
 // app shell — every path here must exist in the repo
@@ -21,6 +21,16 @@ const PRECACHE = [
   './js/calibrate.js',
   './js/design-ai.js',
   './js/illustration.js',
+  './js/community.js',
+  './maps/index.json',
+  './maps/amvalkyriegtp.measurements.json',
+  './maps/bmwm4evogt4.measurements.json',
+  './maps/cadillacvseriesrgtp.measurements.json',
+  './maps/caterham420r.measurements.json',
+  './maps/chevyvettez06rgt3.measurements.json',
+  './maps/dallarap217.measurements.json',
+  './maps/p217-rear.seams.json',
+  './maps/p217-center.seams.json',
   './js/seams.js',
   './js/setup.js',
   './js/library.js',
