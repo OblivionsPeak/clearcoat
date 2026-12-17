@@ -1117,6 +1117,11 @@ input  { font-family: inherit; }
 
 #ad-dialog [hidden] {display:none!important}
 #art-mode, #art-apply, #art-generate {color:var(--teal)}
+#art-direction label {display:flex;flex:1 1 330px;gap:8px;align-items:center;font-size:13px}
+#art-direction input,#art-feedback {flex:1;min-width:160px}
+#art-parts .art-label {display:flex;align-items:center;justify-content:space-between;gap:8px}
+#art-parts .art-label label:last-child {font-weight:400;color:var(--teal)}
+#art-revise {color:var(--teal)}
 #art-brief {flex:1;min-width:180px}
 #art-panel details {color:#abb9c6;margin:9px 0;font-size:13px}
 #art-panel summary {cursor:pointer}

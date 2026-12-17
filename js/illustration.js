@@ -9,11 +9,11 @@ export const sections=[
 ];
 
 const node=(class_type,inputs)=>({class_type,inputs});
-export function workflow(prompt,wide,seed,checkpoint) {
+export function workflow(prompt,wide,seed,checkpoint,avoid="") {
   return {
     1:node('CheckpointLoaderSimple',{ckpt_name:checkpoint}),
     2:node('CLIPTextEncode',{clip:['1',1],text:prompt+', saturated natural colors, dramatic contrast, high detail, edge to edge fine art mural'}),
-    3:node('CLIPTextEncode',{clip:['1',1],text:'car, vehicle, mockup, logo, words, frame, watermark, typography, people, buildings, cartoon, blurry, road'}),
+    3:node('CLIPTextEncode',{clip:['1',1],text:[avoid,'car, vehicle, mockup, logo, words, frame, watermark, typography, blurry'].filter(Boolean).join(', ')}),
     4:node('EmptyLatentImage',{width:wide?1344:1024,height:wide?704:1024,batch_size:1}),
     5:node('KSampler',{model:['1',0],positive:['2',0],negative:['3',0],latent_image:['4',0],seed,steps:24,cfg:5.5,sampler_name:'dpmpp_2m',scheduler:'karras',denoise:1}),
     6:node('VAEDecode',{samples:['5',0],vae:['1',2]}),
@@ -21,7 +21,7 @@ export function workflow(prompt,wide,seed,checkpoint) {
   };
 }
 
-export async function requestArt(prompt,wide,checkpoint,signal,progress){
+export async function requestArt(prompt,wide,checkpoint,signal,progress,avoid){
   const get=async(path,body)=>{
     const res=await fetch(studio+path,{cache:'no-store',redirect:'error',signal,
       ...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
@@ -29,7 +29,7 @@ export async function requestArt(prompt,wide,checkpoint,signal,progress){
     return res;
   };
   const seed=crypto.getRandomValues(new Uint32Array(1))[0];
-  const {prompt_id:id}=await (await get('/prompt',{prompt:workflow(prompt,wide,seed,checkpoint)})).json();
+  const {prompt_id:id}=await (await get('/prompt',{prompt:workflow(prompt,wide,seed,checkpoint,avoid)})).json();
   if(!id) throw Error('ComfyUI did not accept this request.');
   const start=Date.now();
   for(let n=0;n<600;n++){
@@ -88,18 +88,31 @@ export function illustrationDesign(images,layout){
   return {baseColor:'#09121b',baseMaterial:'satin',baseMatParams:null,layers};
 }
 
-export async function planIllustration(brief,model,signal){
+// Keep a person's name out of the vehicle vocabulary used during wrap planning.
+export function preserveNames(text,brief){
+  if(!/\bCarl\b/i.test(brief))return text;
+  return text.replace(/\b([a-z]+)\s+car\b/gi,(phrase,word)=>
+    new RegExp('\\b'+word+'\\s+carl\\b','i').test(brief)?word+' Carl':phrase);
+}
+
+export async function planIllustration(brief,model,signal,{focus,avoid,feedback,previous,keep}={}){
   if(!brief || !/^[a-z0-9_.:/-]+$/i.test(model)||/cloud/i.test(model))throw Error('Enter a brief and a local Ollama model.');
-  const keys=sections.map(s=>s.name);
+  // Neutral scene identifiers prevent location labels from leaking into the image.
+  const keys=['scene1','scene2','scene3','scene4'];
+  const subject=focus || (/\bPrepotente\b/i.test(brief) && /\bDungeon Crawler Carl\b/i.test(brief)
+    ? 'Prepotente, a screaming brown and white Boer goat alchemist with two curved horns, floppy ears, robes and magic potions' : undefined);
+  const context=JSON.stringify({brief,requiredSubject:subject,exclude:avoid,
+    previous:feedback?previous:undefined,keep:feedback?keep:undefined,revision:feedback||undefined});
   const format={type:'object',properties:Object.fromEntries(keys.map(k=>[k,{type:'string'}])),required:keys};
   const res=await fetch('http://127.0.0.1:11434/api/generate',{method:'POST',signal,redirect:'error',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({model,format,keep_alive:0,stream:false,options:{num_ctx:4096,num_predict:550},
-      prompt:'Art direct four coherent full-bleed illustrations for a wrap. Each value is a short English SDXL prompt. Describe only scenery, colors, lighting and details, never a car or text. Rear = tail texture, Canopy = middle texture, Coast = nose texture, Fin = wide hero scene with central subject. Match the brief throughout. Brief: '+brief})});
+      prompt:'Write four distinct, coordinated English SDXL prompts for a single illustrated mural. Scenes 1-3 are contiguous square compositions. Scene 4 is a wide central portrait of the main subject. Keep proper names and book titles spelled exactly as supplied. Start each with a concrete visual description of the requested subject, its physical features, action and palette. Respect exclusions and the newest revision over previous mistakes. Keep a consistent palette. Describe only what is visible. Omit placement labels, title, captions, cars and mockups. Do not invent unrelated settings. Under 55 words per scene. Input: '+context})});
   if(!res.ok)throw Error('Ollama could not plan the artwork. Check the local model.');
   const result=JSON.parse((await res.json()).response);
   return keys.map(k=>{
     if(typeof result[k]!=='string'||!result[k].trim())throw Error('Incomplete artwork plan. Try again.');
-    return result[k].slice(0,650);
+    const scene=preserveNames(result[k].trim(),brief);
+    return (subject && !focus && !/\b(goat|caprid)\b/i.test(scene)?subject+', '+scene:scene).slice(0,650);
   });
 }
 

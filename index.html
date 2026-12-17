@@ -23,7 +23,7 @@
       <path d="M16 22 L24 8 H26 L18 22 Z" fill="#e8e6e1"/>
     </svg>
     <span class="brand-name">CLEARCOAT</span>
-    <span class="brand-sub">livery workbench <span id="app-version">v0.74.1</span></span>
+    <span class="brand-sub">livery workbench <span id="app-version">v0.75.0</span></span>
   </div>
 
   <input id="project-name" class="project-name" type="text" value="untitled livery" spellcheck="false" aria-label="Project name">
@@ -804,10 +804,20 @@
       <label>SDXL checkpoint <input id="art-checkpoint" value="Juggernaut-XL_v9.safetensors"></label>
       <label>Ollama <input id="art-model" value="qwen2.5:3b"></label>
     </details>
+    <div id="art-direction" class="ai-controls">
+      <label>Must show <input id="art-focus" maxlength="240" placeholder="Describe the subject, including visible features"></label>
+      <label>Avoid <input id="art-avoid" maxlength="300" placeholder="Unwanted subjects or scenery"></label>
+    </div>
     <div class="art-grid">
       <div id="art-parts"></div>
       <div><canvas id="art-preview" width="800" height="800" aria-label="Illustrated paint sheet"></canvas></div>
     </div>
+    <div class="ai-controls">
+      <input id="art-feedback" maxlength="700" placeholder="Feedback — what should change in the next version?" aria-label="Feedback for Ollama">
+      <button class="sm-btn" id="art-revise">Revise &amp; regenerate</button>
+      <button class="sm-btn" id="art-back" hidden>Restore previous</button>
+    </div>
+    <p class="art-help">Feedback revises the brief and scene prompts with local Ollama. Check Keep on scenes you like. Must show and Avoid go directly to ComfyUI for each new render.</p>
     <div class="ai-controls">
       <button id="art-generate" class="sm-btn">Generate all four</button>
       <button id="art-stop" class="sm-btn" hidden>Stop</button>

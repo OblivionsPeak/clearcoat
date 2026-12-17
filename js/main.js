@@ -5864,9 +5864,11 @@ $('cal-send').onclick=async()=>{
 };
 
 import {wireSetup} from './setup.js';
-import {sections,requestArt,prepare,illustrationDesign,planIllustration,releaseGPU,startStudio} from './illustration.js';
+import {sections,requestArt,prepare,illustrationDesign,planIllustration,preserveNames,releaseGPU,startStudio} from './illustration.js';
 const artImages=[], artMessage=text=>{ $('art-status').textContent=text; };
-let artRun;
+let artRun,previousArt;
+let plannedBrief=$('art-brief').value.trim();
+const artNames=['Rear','Middle','Nose','Fin'];
 const artRows=sections.map((section,i)=>{
   const row=document.createElement('div');
   row.innerHTML='<label></label><textarea rows="2" maxlength="650"></textarea><button class="sm-btn">Render</button>';
@@ -5874,12 +5876,20 @@ const artRows=sections.map((section,i)=>{
   input.id='art-piece-'+i;
   input.value=section.prompt;
   const label=row.querySelector('label');
-  label.htmlFor=input.id;label.textContent=section.name;
+  label.htmlFor=input.id;label.textContent=artNames[i];
+  const heading=document.createElement('div'), keepLabel=document.createElement('label');
+  heading.className='art-label';
+  const keep=document.createElement('input');
+  keep.type='checkbox';
+  keep.setAttribute('aria-label','Keep '+artNames[i]);
+  keepLabel.append(keep,' Keep');
+  row.prepend(heading);
+  heading.append(label,keepLabel);
   const button=row.querySelector('button');
-  button.setAttribute('aria-label','Render '+section.name);
-  button.onclick=()=>runIllustration([i]);
+  button.setAttribute('aria-label','Render '+artNames[i]);
+  button.onclick=()=>runIllustration([i],false,true);
   $('art-parts').append(row);
-  return {input,button};
+  return {input,button,keep};
 });
 function previewArt(){
   const design=illustrationDesign(artImages,$('ad-layout').value);
@@ -5907,19 +5917,57 @@ $('art-apply').onclick=()=>applyDesign(previewArt(),'Illustrated livery');
 $('art-stop').onclick=()=>artRun?.abort();
 designDialog.addEventListener('close',()=>artRun?.abort());
 $('art-plan').onclick=()=>runIllustration(null);
-$('art-generate').onclick=()=>runIllustration(sections.map((_,i)=>i));
-async function runIllustration(indices){
+const pendingScenes=()=>artRows.flatMap((row,i)=>row.keep.checked?[]:[i]);
+for(const row of artRows)row.keep.onchange=()=>{
+  row.button.disabled=row.keep.checked;
+  $('art-generate').textContent=pendingScenes().length===4?'Generate all four':'Generate unlocked';
+};
+$('art-generate').onclick=()=>runIllustration(pendingScenes());
+$('art-revise').onclick=()=>runIllustration(pendingScenes(),true);
+function snapshotArt(){
+  return {images:artImages.slice(),prompts:artRows.map(r=>r.input.value),plannedBrief};
+}
+function restoreArt(state){
+  artImages.length=0;
+  artImages.push(...state.images);
+  plannedBrief=state.plannedBrief;
+  artRows.forEach((r,i)=>{
+    r.input.value=state.prompts[i];
+    r.button.textContent=artImages[i]?'Redo':'Render';
+  });
+  previewArt();
+}
+$('art-back').onclick=()=>{
+  if(!previousArt)return;
+  restoreArt(previousArt);
+  previousArt=null;
+  $('art-back').hidden=true;
+  artMessage('Previous images and prompts restored.');
+};
+async function runIllustration(indices,revise=false,manual=false){
   if(artRun)return;
   const run=artRun=new AbortController();
   const controls=designDialog.querySelectorAll('#setup-open,#art-mode,#art-panel input,#art-panel textarea,#art-panel button:not(#art-stop),#ad-layout');
   controls.forEach(el=>el.disabled=true);
   $('art-stop').hidden=false;
-  let message='',connected=false;
+  let message='',connected=false,planning=false;
+  const prior=snapshotArt();
+  const brief=$('art-brief').value.trim(),focus=$('art-focus').value.trim(),avoid=$('art-avoid').value.trim();
+  const feedback=revise?$('art-feedback').value.trim():'';
   try{
+    if(!pendingScenes().length)throw Error('Uncheck Keep for at least one scene.');
+    if(revise&&!feedback)throw Error('Describe what should change in the feedback field.');
+    if(!indices||revise||(!manual && brief!==plannedBrief && brief)){
+      planning=true;
+      artMessage(revise?'Revising the unlocked scenes with Ollama…':'Planning the new brief with Ollama…');
+      const prompts=await planIllustration(brief,$('art-model').value.trim(),run.signal,
+        {focus,avoid,feedback,previous:brief===plannedBrief?prior.prompts:undefined,keep:artRows.map(r=>r.keep.checked)});
+      run.signal.throwIfAborted();
+      for(const i of pendingScenes())artRows[i].input.value=prompts[i];
+      plannedBrief=brief;
+      planning=false;
+    }
     if(!indices){
-      artMessage('Planning four prompts with Ollama…');
-      const prompts=await planIllustration($('art-brief').value.trim(),$('art-model').value.trim(),run.signal);
-      prompts.forEach((p,i)=>artRows[i].input.value=p);
       message='Review the prompts, then render. Existing previews are unchanged.';
     } else {
       const checkpoint=$('art-checkpoint').value.trim();
@@ -5929,20 +5977,28 @@ async function runIllustration(indices){
       connected=true;
       for(const i of indices){
         const section=sections[i];
-        const report=s=>artMessage('Rendering '+section.name+' · '+s+'s');
+        const report=s=>artMessage('Rendering '+artNames[i]+' · '+s+'s');
         report(0);
-        const img=await requestArt(artRows[i].input.value.trim(),section.wide,checkpoint,run.signal,report);
+        const scene=preserveNames(artRows[i].input.value.trim(),brief);
+        const prompt=focus&&!scene.toLowerCase().startsWith(focus.toLowerCase())?focus+', '+scene:scene;
+        const img=await requestArt(prompt,section.wide,checkpoint,run.signal,report,avoid);
         const prepared=await prepare(section,img);
         run.signal.throwIfAborted();
         artImages[i]=prepared;
         artRows[i].button.textContent='Redo';
         previewArt();
       }
+      if(prior.images.some(Boolean)){
+        previousArt=prior;
+        $('art-back').hidden=false;
+      }
+      if(revise)$('art-feedback').value='';
       message='Ready · '+artImages.filter(Boolean).length*2+' image layers.';
     }
   }catch(err){
+    restoreArt(prior);
     message=run.signal.aborted?'Stopped. A submitted render may still finish.':
-      err.message==='Failed to fetch'?(indices?'Cannot reach ComfyUI. Check port 8188 and the allowed origin.':'Cannot reach Ollama on port 11434.'):err.message;
+      err.message==='Failed to fetch'?(!planning?'Cannot reach ComfyUI. Check port 8188 and the allowed origin.':'Cannot reach Ollama on port 11434.'):err.message;
   }finally{
     if(connected){
       try{message+=await releaseGPU()?' GPU release requested.':' Queue busy, models left loaded.';}
@@ -5951,6 +6007,7 @@ async function runIllustration(indices){
     artMessage(message);
     artRun=null;
     controls.forEach(el=>el.disabled=false);
+    for(const row of artRows)row.button.disabled=row.keep.checked;
     $('art-stop').hidden=true;
     previewArt();
   }

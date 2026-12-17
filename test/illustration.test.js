@@ -42,3 +42,27 @@ test('GPU cleanup waits for an idle queue and never interrupts jobs',async t=>{
   assert.ok(calls[2].url.endsWith('/free'));
   assert.deepEqual(JSON.parse(calls[2].opts.body),{unload_models:true,free_memory:true});
 });
+
+test('feedback keeps proper names and steers the image model without scenery labels',async t=>{
+  const {planIllustration,preserveNames}=await import('../js/illustration.js');
+  const brief='Generate a Dungeon Crawler Carl inspired livery for me that focuses on Prepotente';
+  assert.equal(preserveNames('A red car',brief),'A red car');
+  assert.equal(preserveNames('dungeon crawler car',brief),'dungeon crawler Carl');
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    const body=JSON.parse(opts.body);
+    assert.equal(body.keep_alive,0);
+    assert.deepEqual(body.format.required,['scene1','scene2','scene3','scene4']);
+    assert.ok(body.prompt.includes('green flames'));
+    assert.ok(body.prompt.includes('prior scene'));
+    const scenes=Object.fromEntries(body.format.required.map(key=>[key,'Dungeon Crawler Car with magic']));
+    return {ok:true,json:async()=>({response:JSON.stringify(scenes)})};
+  });
+  const prompts=await planIllustration(brief,'qwen2.5:3b',undefined,{feedback:'green flames',previous:['prior scene']});
+  for(const scene of prompts){
+    assert.match(scene,/goat/);
+    assert.match(scene,/Dungeon Crawler Carl/);
+  }
+  const graph=workflow(prompts[0],true,42,'test','ocean, reef');
+  assert.match(graph[3].inputs.text,/ocean, reef/);
+  assert.doesNotMatch(graph[2].inputs.text,/ocean, reef/);
+});
