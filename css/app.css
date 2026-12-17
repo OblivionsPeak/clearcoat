@@ -1114,3 +1114,15 @@ input  { font-family: inherit; }
 #art-status {flex:1;color:var(--ink-dim);font-size:13px}
 @media(max-width:750px){.art-grid{grid-template-columns:1fr}}
 #art-panel a { color: var(--teal); }
+
+#seam { margin:auto; width:min(960px,96vw); max-height:94vh; overflow:auto; padding:18px;
+  background:var(--panel); color:var(--ink); border:1px solid var(--seam-bright); border-radius:12px; }
+#seam::backdrop { background:#040609cf; }
+#seam header { display:flex; justify-content:space-between; margin-bottom:12px; }
+.seam-grid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:18px; font-size:13px; line-height:1.5; }
+#seam-preview { width:100%; cursor:crosshair; touch-action:none; background:#111; }
+#seam fieldset { border:none; padding:0; min-width:0; }
+#seam label, #seam p { display:block; margin:8px 0; }
+#seam input { max-width:100%; vertical-align:middle; }
+#seam-note { white-space:pre-line; color:var(--accent,#31d7c4); }
+@media(max-width:720px){.seam-grid{grid-template-columns:1fr}}

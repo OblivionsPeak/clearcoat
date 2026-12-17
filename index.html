@@ -23,7 +23,7 @@
       <path d="M16 22 L24 8 H26 L18 22 Z" fill="#e8e6e1"/>
     </svg>
     <span class="brand-name">CLEARCOAT</span>
-    <span class="brand-sub">livery workbench <span id="app-version">v0.71.1</span></span>
+    <span class="brand-sub">livery workbench <span id="app-version">v0.72.0</span></span>
   </div>
 
   <input id="project-name" class="project-name" type="text" value="untitled livery" spellcheck="false" aria-label="Project name">
@@ -133,6 +133,7 @@
       </h2>
       <p class="hint" style="margin-top:0">Patterns tile a resizable region (default: the whole sheet) — drag its corners to cover just the hood, a stripe, etc. Generate seamless textures with <a href="https://oblivionspeak.github.io/simtex-pro/" target="_blank" rel="noopener">SimTex Pro ↗</a> (use its seamless export), then add them here.</p>
       <button class="sm-btn wide" id="btn-autodesign">✦ AutoDesign</button>
+      <button id="seam-open" class="sm-btn wide">Seam repair · P217</button>
       <button id="btn-import-paint" class="sm-btn wide" title="Read car_<id>.tga from the linked folder (your Trading Paints livery) into the editor as a full-sheet layer">Import current car paint…</button>
       <ul id="layer-list" class="layer-list" role="listbox" aria-label="Layers"></ul>
       <div class="basecoat-row" id="basecoat-row" title="Base coat — the bottom of every livery">
@@ -704,6 +705,27 @@
    <button class="sm-btn" id="cal-apply">Add panels to map</button>
   </section>
  </div>
+</dialog>
+<dialog id="seam" aria-labelledby="seam-title">
+  <header><h2 id="seam-title">Seam repair · P217</h2><button id="seam-close" class="sm-btn">Close</button></header>
+  <div class="seam-grid">
+    <canvas id="seam-preview" width="2048" height="2048" aria-label="Paint sheet. Drag to protect artwork."></canvas>
+    <section>
+      <p>Use matching showroom views of this design. Only local Ollama receives the screenshots. Requires qwen2.5vl:3b.</p>
+      <fieldset id="seam-controls">
+        <label>Inspect up to five views <input id="seam-files" type="file" multiple accept="image/png,image/jpeg,image/webp"></label>
+        <div id="seam-zones"></div>
+        <label>Blend strength <input id="seam-power" type="range" min="1" max="100" value="55"></label>
+        <label>Preview <select id="seam-view"><option value="mask">Repair areas in teal</option><option value="after">After</option><option value="before">Before</option></select></label>
+        <p>Both sides · artwork only. Drag over the preview to exclude details. Check joins in the sim.</p>
+        <button class="sm-btn" id="seam-reset">Clear protection</button>
+        <button class="sm-btn" id="seam-save">Save recipe</button>
+        <label>Load recipe <input type="file" id="seam-load" accept=".json"></label>
+        <button class="sm-btn wide" id="seam-apply">Add repair layer</button>
+      </fieldset>
+      <p role="status" id="seam-note"></p>
+    </section>
+  </div>
 </dialog>
 <dialog id="ad-dialog" aria-labelledby="ad-title">
   <header><h2 id="ad-title">AutoDesign</h2>

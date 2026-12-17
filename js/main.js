@@ -3812,7 +3812,7 @@ $('btn-help').addEventListener('click', () => { $('help-modal').hidden = false; 
 $('help-close').addEventListener('click', () => { $('help-modal').hidden = true; });
 $('help-modal').addEventListener('click', (e) => { if (e.target === $('help-modal')) $('help-modal').hidden = true; });
 window.addEventListener('keydown', (e) => {
-  if ($('ad-dialog').open || $('cal').open) return;
+  if ($('seam').open || $('ad-dialog').open || $('cal').open) return;
   if (e.key === 'F1') { e.preventDefault(); $('help-modal').hidden = !$('help-modal').hidden; }
 });
 
@@ -4834,7 +4834,7 @@ function anyModalOpen() {
 }
 
 window.addEventListener('keydown', (e) => {
-  if ($('ad-dialog').open || $('cal').open) return;
+  if ($('seam').open || $('ad-dialog').open || $('cal').open) return;
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (anyModalOpen() && e.key !== 'Escape' && e.key !== 'F1') return;
@@ -5972,4 +5972,157 @@ async function runIllustration(indices){
     $('art-stop').hidden=true;
     previewArt();
   }
+}
+
+import {zones,inspectView,matchesArt,makeCanvas,buildPatch,protectPoint,readRecipe} from './seams.js';
+
+{
+  const dialog=$('seam'), canvas=$('seam-preview'), controls=$('seam-controls');
+  const note=text=>{ $('seam-note').textContent=text; };
+  const boxes=Object.entries(zones).map(([key,title])=>{
+    const label=document.createElement('label'), input=document.createElement('input');
+    input.type='checkbox';
+    input.value=key;
+    label.append(input,' '+title);
+    $('seam-zones').append(label);
+    return input;
+  });
+  let base,patch,controller,protect=[],source;
+  const recipe=()=>({format:'clearcoat-p217-illustrated/1',
+    zones:boxes.filter(b=>b.checked).map(b=>b.value),strength:Number($('seam-power').value),protect});
+
+  function show(){
+    const ctx=canvas.getContext('2d');
+    ctx.clearRect(0,0,SIZE,SIZE);
+    if(patch && $('seam-view').value!=='before'){
+      if($('seam-view').value==='mask'){
+        ctx.drawImage(patch,0,0);
+        ctx.globalCompositeOperation='source-in';
+        ctx.fillStyle='#00ffdc';
+        ctx.fillRect(0,0,SIZE,SIZE);
+      } else ctx.drawImage(patch,0,0);
+    }
+    ctx.globalCompositeOperation='destination-over';
+    ctx.drawImage(base,0,0);
+    ctx.globalCompositeOperation='source-over';
+  }
+  function update(){
+    const settings=recipe();
+    patch=settings.zones.length ? buildPatch(base,source.layers,settings) : null;
+    $('seam-apply').disabled=$('seam-save').disabled=!patch;
+    show();
+  }
+  $('seam-open').onclick=()=>{
+    if(!matchesArt(doc.layers,sections)){
+      status('Seam repair needs all four P217 Illustrated pairs in their original positions at the bottom of the stack.','warn');
+      return;
+    }
+    if(doc.layers.slice(8).some(l=>l.visible && l.name==='Seam repair · P217')){
+      status('Hide or remove the previous P217 repair layer before another pass.','warn');
+      return;
+    }
+    source=doc;
+    base=makeCanvas();
+    base.getContext('2d').drawImage(renderPaint({...doc,layers:doc.layers.slice(0,8)}),0,0);
+    requestRender();
+    controller=new AbortController();
+    protect=[];
+    controls.disabled=false;
+    boxes.forEach(b=>b.checked=false);
+    $('seam-view').value='mask';
+    note('Select views for local AI suggestions or choose joins manually. Upper layers are hidden here.'+
+      ($('live-sync').checked?' Live sync is on. Applying will sync the paint.':''));
+    update();
+    dialog.showModal();
+  };
+  $('seam-close').onclick=()=>dialog.close();
+  dialog.onclose=()=>{
+    controller.abort();
+    base=patch=source=null;
+    canvas.getContext('2d').clearRect(0,0,SIZE,SIZE);
+  };
+  $('seam-view').onchange=show;
+  $('seam-zones').onchange=$('seam-power').onchange=update;
+  $('seam-reset').onclick=()=>{protect=[];update();};
+  canvas.onpointerdown=e=>{
+    if(!controls.disabled && patch && $('seam-view').value!=='before'){
+      canvas.setPointerCapture(e.pointerId);
+      erase(e);
+    }
+  };
+  canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)) erase(e);};
+  function erase(e){
+    if(!patch)return;
+    if(protect.length>=10000)return note('Protection limit reached. No more spots can be added.');
+    const r=canvas.getBoundingClientRect();
+    const p=[Math.round((e.clientX-r.left)*SIZE/r.width),Math.round((e.clientY-r.top)*SIZE/r.height)];
+    if(p.some(v=>v<0||v>SIZE))return;
+    protect.push(p);
+    protectPoint(patch,p);
+    show();
+  }
+  $('seam-save').onclick=()=>downloadBlob(new Blob([JSON.stringify(recipe())],{type:'application/json'}),'P217.seams.json');
+  $('seam-load').onchange=async e=>{
+    const file=e.target.files[0], {signal}=controller;
+    e.target.value='';
+    if(!file)return;
+    try{
+      if(file.size>250000)throw Error('Recipe too large.');
+      const r=readRecipe(JSON.parse(await file.text()));
+      if(signal.aborted)return;
+      boxes.forEach(b=>b.checked=r.zones.includes(b.value));
+      protect=r.protect;
+      $('seam-power').value=r.strength;
+      $('seam-view').value='mask';
+      update();
+      note('Loaded shared settings. Check highlighted areas before applying.');
+    }catch(err){if(!signal.aborted)note(err.message);}
+  };
+  $('seam-files').onchange=async e=>{
+    const files=Array.from(e.target.files), {signal}=controller;
+    e.target.value='';
+    if(!files.length)return;
+    if(files.length>5)return note('Choose up to five screenshots.');
+    controls.disabled=true;
+    const votes=[];
+    try{
+      for(const file of files){
+        note('Inspecting view '+(votes.length+1)+' of '+files.length+' locally…');
+        if(!/^image\/(png|webp|jpeg)$/.test(file.type))throw Error('Choose PNG, JPEG or WebP screenshots.');
+        const img=await createImageBitmap(file);
+        const c=document.createElement('canvas'), scale=Math.min(1,1200/Math.max(img.width,img.height));
+        c.width=Math.max(1,Math.round(img.width*scale));
+        c.height=Math.max(1,Math.round(img.height*scale));
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        img.close();
+        const result=await inspectView(c.toDataURL().split(',')[1],signal);
+        if(signal.aborted)return;
+        votes.push(result.zone);
+      }
+      boxes.forEach(b=>b.checked=votes.includes(b.value));
+      $('seam-view').value='mask';
+      update();
+      note(votes.map((z,i)=>'View '+(i+1)+' · '+(zones[z]||'No supported join')).join('\n')+
+        '\nAI suggestions can be wrong. Review both sides.');
+    }catch(err){
+      if(!signal.aborted)note(err.message+' Check local Ollama on port 11434 or select joins manually.');
+    }finally{if(!signal.aborted)controls.disabled=false;}
+  };
+  $('seam-apply').onclick=async()=>{
+    if(!patch || source!==doc)return;
+    const {signal}=controller;
+    controls.disabled=true;
+    try{
+      if(!patch.getContext('2d').getImageData(0,0,SIZE,SIZE).data.some((v,i)=>i%4===3 && v))
+        return note('No unprotected pixels left.');
+      const src=patch.toDataURL(),img=await loadImage(src);
+      if(signal.aborted || source!==doc)return;
+      const layer=Object.assign(createImageLayer(img,src,'Seam repair · P217'),{scale:1,paintOnly:true});
+      captureHistory();
+      doc={...doc,layers:[...doc.layers.slice(0,8),layer,...doc.layers.slice(8)]};
+      dialog.close();
+      afterDocLoad();
+      status('Repair layer added below existing decals. Undo to remove.','ok');
+    }finally{if(!signal.aborted)controls.disabled=false;}
+  };
 }
