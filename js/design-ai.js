@@ -8,7 +8,7 @@ const record=properties=>({type:'object',properties,required:Object.keys(propert
 const percent={type:'integer',minimum:0,maximum:100};
 const lead=record({ink:color,accent:color,finish,tail:percent,nose:percent,bend:percent,width:percent});
 export const schema=record({name:string,base:color,finish,lead,layers:{type:'array',minItems:4,maxItems:7,
-  items:record({name:string,color,finish,kind:{type:'string',enum:['sweep','polygon','chevrons','rays']},
+  items:record({name:string,color,finish,kind:{type:'string',enum:['sweep','polygon','chevrons','rays','stars']},
     points:{type:'array',minItems:8,maxItems:8,items:{type:'integer',minimum:0,maximum:1000}}})}});
 
 function requirePlan(value) { if(!value) throw Error('Invalid design geometry or palette. Try a simpler prompt.'); }
@@ -31,6 +31,18 @@ export function buildAI(plan, layout, trim=false) {
         upper.push([x,y+width]); lower.unshift([x,Math.max(0,y-width)]);
       }
       paths.push([...upper,...lower]);
+    } else if(item.kind==='stars'){
+      // X spans twice as many sheet pixels as Y. Keep the emblems circular.
+      const n=Math.max(1,Math.min(16,e));
+      const step=(c-a)/n;
+      const radius=Math.min(Math.abs(step)*.88,Math.abs(d-b)*.48);
+      for(let i=0;i<n;i++){
+        const x=a+step*(i+.5), y=(b+d)/2;
+        paths.push(Array.from({length:10},(_,j)=>{
+          const angle=j*Math.PI/5-Math.PI/2, r=j%2?radius*.405:radius;
+          return [x+Math.cos(angle)*r/2,y+Math.sin(angle)*r];
+        }));
+      }
     } else if(item.kind==='chevrons'||item.kind==='rays'){
       const n=Math.max(3,Math.min(36,e)), step=(c-a)/n;
       for(let i=0;i<n;i++){
@@ -114,12 +126,13 @@ export function recolor(previous, next) {
 }
 
 export async function generate({source,model,brief,layout,signal,previous,lock,progress}) {
-  const prompt=`You are designing a professional race livery. Produce JSON matching the schema. Driver request: ${brief}
+  const prompt=`Design a flat, graphic motorsport livery with crisp vector geometry. Translate themes into symbols and stripes. Avoid scenery, portraits and literal vehicles. Produce JSON matching the schema. Driver request: ${brief}
 Set lead.ink to the main contrasting graphic color and lead.accent to the trim color. These must differ from base. Set tail and nose placement, bend and width from 0 to 100. The renderer draws this lead ribbon and its edging. Use layers for additional artwork.
 The entire car is ALREADY painted in base. Draw only contrasting graphics, never the car body or panel outlines. Honor each requested hue and finish exactly. Choose a matching base and at least two ink colors. No duplicated elements. Use five unique layers, each with its own short descriptive name. Use sweeps for all stripes and pinstripes. Start with a broad gesture, then layer a fine parallel edge, a secondary sweep and graphic details.
 All artwork mirrors automatically. Integer coordinates run 0 to 1000 from tail to nose (x) and from center to outer edge (y). ${layout==='p217'?'The fin is near (300,150), nose near (880,90) and fenders near (850,350).':'Use the whole sheet.'}
 Use exactly eight integers per layer:
 sweep [startX,startY,endX,endY,controlY1,controlY2,startWidth,endWidth]. Long tapered ribbons span at least 600 x units. Example [10,550,980,180,720,150,170,12]. Pinstripes have width 5 to 12.
+stars [left,top,right,bottom,count,0,0,0] creates a row of five-pointed stars. ${/\b(?:u\.?s\.? army|stars and stripes|patriotic)\b/i.test(brief)?'Include a row of stars and chevrons in the requested palette unless instructed otherwise.':''}
 rays or chevrons [left,top,right,bottom,count,0,focusX,focusY]. Example [100,20,520,290,17,0,320,25].
 polygon [x1,y1,x2,y2,x3,y3,x4,y4] is a closed four-point shape. Never draw placeholders or sponsor gaps.
 ${previous?'Revise this design preserving unmentioned details: '+JSON.stringify(previous):''}
@@ -145,6 +158,13 @@ Design for: ${brief}`;
       }
       try {
         const next=JSON.parse(raw);
+        if(!previous && Array.isArray(next.layers) && next.layers.length<14 &&
+          /\b(?:u\.?s\.? army|stars and stripes|patriotic)\b/i.test(brief) &&
+          !/\b(no|avoid|without|exclude)\b.*\bstars?\b/i.test(brief) &&
+          !next.layers.some(l=>l.kind==='stars') && next.lead){
+          const ink=[next.lead.accent,next.lead.ink].find(c=>c?.toLowerCase()!==next.base?.toLowerCase());
+          next.layers.push({kind:'stars',name:'Service stars',color:ink,finish:'gloss',points:[136,42,345,221,3,0,0,0]});
+        }
         const plan=lock && previous ? recolor(previous,next) : next;
         return {plan,design:buildAI(plan,layout)};
       } catch(err) {if(pass) throw err;}

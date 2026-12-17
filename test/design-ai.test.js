@@ -55,3 +55,15 @@ test('model-driven coverage and geometry lock survive a palette revision',async(
   assert.deepEqual(a.layers.map(l=>l.artwork.path),b.layers.map(l=>l.artwork.path));
   assert.equal(b.layers.find(l=>l.name==='Body sweep').color,'#00ddfe');
 });
+
+test('star rows are editable, mirrored and keep their aspect ratio on the P217',()=>{
+  const stars={kind:'stars',name:'Stars',color:'#ffffff',finish:'gloss',points:[200,100,500,300,3,0,0,0]};
+  const design=buildAI({...plan,layers:[...plan.layers,stars]},'p217');
+  const row=design.layers.at(-1);
+  assert.equal(row.name,'Stars');
+  assert.equal(row.shape,'artwork');
+  assert.equal(row.artwork.path.split('M').length-1,6);
+  assert.equal(row.artwork.path.split('L').length-1,54);
+  assert.equal(row.ry*2+row.rh,2048);
+  assert.notEqual(row.artwork.path,buildAI({...plan,layers:[...plan.layers,stars]},'sheet').layers.at(-1).artwork.path);
+});

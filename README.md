@@ -112,6 +112,10 @@ Open **Template → Community Library** to browse car calibrations, panel maps a
 
 Select a base coat or layer, choose **Pearl**, then compare **Classic**, **Deep** and **Soft**. Classic keeps the previous values. Deep narrows the underlying reflection and reduces clearcoat shine. Soft uses less metallic reflection for detailed art. These presets change only the three spec channels and retain your Tint. If the layer is set to Paint only, turn that off to export the finish. Check the same camera angle and lighting in iRacing before choosing a preset.
 
+## AutoDesign styles
+
+Choose **Graphic Design** for racing stripes, symbols, chevrons and pinstripes. **Editable vectors** uses Browser AI, Ollama or the built-in collections to produce shape layers. **Graphics · ComfyUI** renders flat graphic patterns into image layers. Choose **Illustrated Artwork** for scenes, portraits and murals. The ComfyUI modes keep separate previews, feedback, Keep choices and restore history during the session. Switching styles does not apply anything to your project.
+
 ## Illustrated AutoDesign
 
 Open **AutoDesign → AI setup**. Choose **Illustrate** for artwork, **Plan a design** for text prompts or **Inspect seams** for P217 screenshots. Each works independently. Check the connection, confirm your model and continue. The wizard remembers model names in this browser. It checks local services and available models without downloading weights or running a render. A connection check cannot verify SDXL compatibility or guarantee enough GPU memory. Try a single scene first.
@@ -127,7 +131,7 @@ Generate four scenes on your own machine. Each scene becomes a pair of independe
 2. [Download the Clearcoat ZIP](https://github.com/OblivionsPeak/clearcoat/archive/refs/heads/main.zip) and extract it. If you have a project on GitHub Pages, save it before switching. The local address has separate browser storage.
 3. The launcher looks for **%USERPROFILE%\ComfyUI**. For a different location set **COMFY_HOME** to the folder containing ComfyUI's main.py. Set **COMFY_PYTHON** if the Python executable is outside its venv or .venv. The launcher itself requires Python 3.9 or later.
 4. Close any existing ComfyUI on port 8188 for managed startup. Double-click **Start Clearcoat.cmd**, or run **python local_studio.py** from the extracted folder. Leave the console open and use [the local editor](http://127.0.0.1:8321/).
-5. Open **AutoDesign → Illustrated · ComfyUI → Local models**. Enter the exact SDXL checkpoint filename. The default is Juggernaut-XL_v9.safetensors. Edit the four prompts directly or use **Plan with Ollama** if you have a local model installed. Plan with Ollama previews new prompts. Generate all four plans a changed brief first. Individual Render buttons use the scene text directly.
+5. Open **AutoDesign → Illustrated Artwork → Local models**. Enter the exact SDXL checkpoint filename. The default is Juggernaut-XL_v9.safetensors. Edit the four prompts directly or use **Plan with Ollama** if you have a local model installed. Plan with Ollama previews new prompts. Generate all four plans a changed brief first. Individual Render buttons use the scene text directly.
 6. Choose **Generate all four**, review the flat sheet and select **Apply artwork**. Existing layers stay on top by default. Check placement on your actual car, especially across seams. Only use the P217 layout for that car.
 
 **Feedback** — Give a visible description in **Must show** and unwanted subjects in **Avoid**. Select **Keep** on scenes you like, describe your correction, then choose **Revise & regenerate**. Ollama receives the brief, feedback and same-brief prompts, without preview pixels. ComfyUI renders the unlocked scenes. **Restore previous** brings back the last images and scene prompts in this tab. Save applied work before reloading. The planner includes a fallback description for Prepotente when named with Dungeon Crawler Carl. Must show overrides that hint.

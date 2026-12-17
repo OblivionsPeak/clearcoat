@@ -66,3 +66,26 @@ test('feedback keeps proper names and steers the image model without scenery lab
   assert.match(graph[3].inputs.text,/ocean, reef/);
   assert.doesNotMatch(graph[2].inputs.text,/ocean, reef/);
 });
+
+test('graphic planning shares ink and motif instructions across four sections',async t=>{
+  const {planIllustration,graphicSections}=await import('../js/illustration.js');
+  const inks={baseInk:'navy',stripeInk:'scarlet',trimInk:'white',emblem:'star',pattern:'digital camouflage',stripeStyle:'angular'};
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    const body=JSON.parse(opts.body);
+    assert.deepEqual(body.format.required,Object.keys(inks));
+    assert.ok(body.prompt.includes('fine chevrons'));
+    assert.equal(body.keep_alive,0);
+    return {ok:true,json:async()=>({response:JSON.stringify(inks)})};
+  });
+  const prompts=await planIllustration('US Army','qwen2.5:3b',undefined,{graphic:true,feedback:'fine chevrons'});
+  assert.equal(prompts.length,4);
+  assert.ok(prompts.every(s=>s.includes('navy, scarlet, white')));
+  assert.match(prompts[3],/star/);
+  assert.throws(()=>graphicSections({...inks,emblem:''}));
+  const graphic=workflow(prompts[0],false,1,'model','ocean',true);
+  assert.match(graphic[2].inputs.text,/flat vector/);
+  assert.match(graphic[3].inputs.text,/ocean, scenery/);
+  const mural=workflow('volcano',true,2,'model');
+  assert.match(mural[2].inputs.text,/fine art mural/);
+  assert.doesNotMatch(mural[3].inputs.text,/scenery/);
+});

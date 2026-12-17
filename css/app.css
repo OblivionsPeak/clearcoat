@@ -1116,7 +1116,18 @@ input  { font-family: inherit; }
 @media(max-width:720px){.cal-content{grid-template-columns:1fr;}}
 
 #ad-dialog [hidden] {display:none!important}
-#art-mode, #art-apply, #art-generate {color:var(--teal)}
+#ad-modes {display:flex; padding:3px; border:1px solid var(--seam-bright); border-radius:7px; background:#10151b}
+#ad-modes button {color:var(--ink-dim); background:transparent; border:0; border-radius:4px; padding:8px 13px; font:600 13px var(--font-ui)}
+#ad-modes button:hover {color:var(--teal)}
+#ad-modes [aria-pressed=true] {background:var(--teal);color:#071e20}
+#ad-modes [aria-pressed=true]:hover {color:#071e20}
+#ad-modes button:disabled {opacity:.65}
+.ad-mode-info {display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin:12px 0}
+#ad-dialog #ad-mode-help {margin:0;flex:1 1 260px}
+#ad-output-label {font-size:13px;color:var(--ink-dim)}
+#ad-output {margin-left:5px}
+@media(max-width:540px){#ad-modes{order:5;width:100%}#ad-modes button{flex:1;padding:8px 4px}}
+#art-apply, #art-generate {color:var(--teal)}
 #art-direction label {display:flex;flex:1 1 330px;gap:8px;align-items:center;font-size:13px}
 #art-direction input,#art-feedback {flex:1;min-width:160px}
 #art-parts .art-label {display:flex;align-items:center;justify-content:space-between;gap:8px}

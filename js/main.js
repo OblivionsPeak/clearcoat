@@ -5292,7 +5292,8 @@ document.addEventListener('keydown', (e) => {
       $('seam-open').click();
       return;
     }
-    if((path==='art')=== $('art-panel').hidden)$('art-mode').click();
+    if(path==='plan')selectDesignMode('vectors');
+    else if(designMode==='vectors')selectDesignMode('illustration');
     if(path==='plan'){
       $('ai-source').value='ollama';
       resetAI();
@@ -5703,6 +5704,7 @@ $('ai-create').onclick=async()=>{
       layout:$('ad-layout').value,signal:run.signal,previous:aiResult?.plan,lock:$('ai-lock').checked,
       progress:text=>{if(aiRun===run)aiStatus(text);}});
     if(run!==aiRun) return;
+    result.brief=aiResult?.brief||brief;
     aiResult=result;
     paintAI();
     $('ai-prompt').value='';
@@ -5864,7 +5866,7 @@ $('cal-send').onclick=async()=>{
 };
 
 import {wireSetup} from './setup.js';
-import {sections,requestArt,prepare,illustrationDesign,planIllustration,preserveNames,releaseGPU,startStudio} from './illustration.js';
+import {sections,graphicPrompts,requestArt,prepare,illustrationDesign,planIllustration,preserveNames,releaseGPU,startStudio} from './illustration.js';
 const artImages=[], artMessage=text=>{ $('art-status').textContent=text; };
 let artRun,previousArt;
 let plannedBrief=$('art-brief').value.trim();
@@ -5905,23 +5907,67 @@ function previewArt(){
   $('art-apply').disabled=!design.layers.length || !!artRun;
   return design;
 }
-$('art-mode').onclick=()=>{
-  const open=$('art-panel').hidden;
-  $('art-mode').setAttribute('aria-pressed',String(open));
-  $('art-mode').textContent=open?'Return to vectors':'Illustrated · ComfyUI';
-  $('art-panel').hidden=!open;
-  for(const node of designDialog.querySelectorAll('.ai-bar,#ad-roll,#ad-note,#ad-cards'))node.hidden=open;
-  if(open){resetAI();previewArt();}
-};
-$('art-apply').onclick=()=>applyDesign(previewArt(),'Illustrated livery');
+// The two ComfyUI workspaces share model settings but keep drafts separate.
+let designMode='vectors';
+const artDrafts=new Map();
+const draftFields=['art-brief','art-focus','art-avoid','art-feedback'];
+const graphicBrief='Patriotic red, white and midnight navy racing graphics with white stars, chevrons and sweeping stripes';
+function selectDesignMode(next){
+  if(artRun||next===designMode)return;
+  const vectors=next==='vectors', illustrated=next==='illustration';
+  const currentBrief=designMode==='vectors'
+    ? (aiResult?.brief||$('ai-prompt').value.trim())
+    : $('art-brief').value.trim();
+  if(designMode!=='vectors'){
+    artDrafts.set(designMode,{
+      snapshot:snapshotArt(),previous:previousArt,keep:artRows.map(r=>r.keep.checked),
+      fields:draftFields.map(id=>$(id).value),status:$('art-status').textContent
+    });
+  }else if(aiRun)resetAI();
+  designMode=next;
+  $('graphic-mode').setAttribute('aria-pressed',String(!illustrated));
+  $('art-mode').setAttribute('aria-pressed',String(illustrated));
+  $('ad-output-label').hidden=illustrated;
+  if(!illustrated)$('ad-output').value=next;
+  $('ad-mode-help').textContent=illustrated
+    ? 'Paint a mural across four sections with ComfyUI. Use Ollama for planning or edit each prompt directly.'
+    : vectors?'Build stripes, stars and geometric graphics as individually editable shapes.'
+    :'Render flat emblems and patterns as image layers with ComfyUI. Use editable vectors for precise shapes.';
+  $('art-panel').hidden=vectors;
+  for(const node of designDialog.querySelectorAll('.ai-bar,#ad-roll,#ad-note,#ad-cards'))node.hidden=!vectors;
+  if(vectors){
+    if(!aiResult && !$('ai-prompt').value && currentBrief!==graphicBrief && currentBrief!==$('art-brief').defaultValue)
+      $('ai-prompt').value=currentBrief;
+    return;
+  }
+  const draft=artDrafts.get(next);
+  const example=illustrated?$('art-brief').defaultValue:graphicBrief;
+  const incoming=[graphicBrief,$('art-brief').defaultValue].includes(currentBrief)?'':currentBrief;
+  const values=draft?.fields||[incoming||example,'','',''];
+  draftFields.forEach((id,i)=>$(id).value=values[i]);
+  previousArt=draft?.previous;
+  $('art-back').hidden=!previousArt;
+  artRows.forEach((r,i)=>r.keep.checked=draft?.keep[i]||false);
+  syncKeeps();
+  restoreArt(draft?.snapshot||{
+    images:[],plannedBrief:example,
+    prompts:incoming?['','','','']:illustrated?sections.map(s=>s.prompt):graphicPrompts
+  });
+  artMessage(draft?.status||(incoming?'Brief copied. Plan with Ollama or enter section prompts.':''));
+}
+$('graphic-mode').onclick=()=>selectDesignMode($('ad-output').value);
+$('art-mode').onclick=()=>selectDesignMode('illustration');
+$('ad-output').onchange=()=>selectDesignMode($('ad-output').value);
+$('art-apply').onclick=()=>applyDesign(previewArt(),designMode==='print'?'Graphic livery':'Illustrated livery');
 $('art-stop').onclick=()=>artRun?.abort();
 designDialog.addEventListener('close',()=>artRun?.abort());
 $('art-plan').onclick=()=>runIllustration(null);
 const pendingScenes=()=>artRows.flatMap((row,i)=>row.keep.checked?[]:[i]);
-for(const row of artRows)row.keep.onchange=()=>{
-  row.button.disabled=row.keep.checked;
+function syncKeeps(){
+  for(const row of artRows)row.button.disabled=row.keep.checked;
   $('art-generate').textContent=pendingScenes().length===4?'Generate all four':'Generate unlocked';
-};
+}
+for(const row of artRows)row.keep.onchange=syncKeeps;
 $('art-generate').onclick=()=>runIllustration(pendingScenes());
 $('art-revise').onclick=()=>runIllustration(pendingScenes(),true);
 function snapshotArt(){
@@ -5947,7 +5993,7 @@ $('art-back').onclick=()=>{
 async function runIllustration(indices,revise=false,manual=false){
   if(artRun)return;
   const run=artRun=new AbortController();
-  const controls=designDialog.querySelectorAll('#setup-open,#art-mode,#art-panel input,#art-panel textarea,#art-panel button:not(#art-stop),#ad-layout');
+  const controls=designDialog.querySelectorAll('#setup-open,#art-mode,#graphic-mode,#ad-output,#art-panel input,#art-panel textarea,#art-panel button:not(#art-stop),#ad-layout');
   controls.forEach(el=>el.disabled=true);
   $('art-stop').hidden=false;
   let message='',connected=false,planning=false;
@@ -5961,7 +6007,7 @@ async function runIllustration(indices,revise=false,manual=false){
       planning=true;
       artMessage(revise?'Revising the unlocked scenes with Ollama…':'Planning the new brief with Ollama…');
       const prompts=await planIllustration(brief,$('art-model').value.trim(),run.signal,
-        {focus,avoid,feedback,previous:brief===plannedBrief?prior.prompts:undefined,keep:artRows.map(r=>r.keep.checked)});
+        {focus,avoid,feedback,graphic:designMode==='print',previous:brief===plannedBrief?prior.prompts:undefined,keep:artRows.map(r=>r.keep.checked)});
       run.signal.throwIfAborted();
       for(const i of pendingScenes())artRows[i].input.value=prompts[i];
       plannedBrief=brief;
@@ -5981,7 +6027,7 @@ async function runIllustration(indices,revise=false,manual=false){
         report(0);
         const scene=preserveNames(artRows[i].input.value.trim(),brief);
         const prompt=focus&&!scene.toLowerCase().startsWith(focus.toLowerCase())?focus+', '+scene:scene;
-        const img=await requestArt(prompt,section.wide,checkpoint,run.signal,report,avoid);
+        const img=await requestArt(prompt,section.wide,checkpoint,run.signal,report,avoid,designMode==='print');
         const prepared=await prepare(section,img);
         run.signal.throwIfAborted();
         artImages[i]=prepared;

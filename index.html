@@ -23,7 +23,7 @@
       <path d="M16 22 L24 8 H26 L18 22 Z" fill="#e8e6e1"/>
     </svg>
     <span class="brand-name">CLEARCOAT</span>
-    <span class="brand-sub">livery workbench <span id="app-version">v0.75.0</span></span>
+    <span class="brand-sub">livery workbench <span id="app-version">v0.76.0</span></span>
   </div>
 
   <input id="project-name" class="project-name" type="text" value="untitled livery" spellcheck="false" aria-label="Project name">
@@ -784,18 +784,27 @@
 <dialog id="ad-dialog" aria-labelledby="ad-title">
   <header><h2 id="ad-title">AutoDesign</h2>
     <button id="setup-open" class="sm-btn">AI setup</button>
-    <button id="art-mode" class="sm-btn" aria-pressed="false">Illustrated · ComfyUI</button>
+    <div id="ad-modes" role="group" aria-label="Design style">
+      <button id="graphic-mode" aria-pressed="true">Graphic Design</button>
+      <button id="art-mode" aria-pressed="false">Illustrated Artwork</button>
+    </div>
     <select id="ad-layout" aria-label="Sheet layout">
       <option value="p217">Dallara P217</option><option value="sheet">Generic · front at top</option>
     </select>
     <button class="sm-btn" id="ad-roll">New variations</button>
     <button class="sm-btn" id="ad-close" aria-label="Close AutoDesign">✕</button>
   </header>
+  <div class="ad-mode-info">
+    <label id="ad-output-label">Output
+      <select id="ad-output"><option value="vectors">Editable vectors</option><option value="print">Graphics · ComfyUI</option></select>
+    </label>
+    <p id="ad-mode-help" aria-live="polite">Build stripes, stars and geometric graphics as individually editable shapes.</p>
+  </div>
   <section id="art-panel" hidden>
     <p>Requires ComfyUI and an SDXL checkpoint on your computer.
       <a href="https://github.com/OblivionsPeak/clearcoat/archive/refs/heads/main.zip">Download Clearcoat</a> ·
       <a href="https://github.com/OblivionsPeak/clearcoat#illustrated-autodesign" target="_blank" rel="noopener">Local setup guide ↗</a>
-      <br>Run Start Clearcoat.cmd for automatic startup and shutdown. Render all four scenes or redo a single piece.</p>
+      <br>Run Start Clearcoat.cmd for automatic startup and shutdown. Render all four sections or redo a single piece.</p>
     <div class="ai-controls">
       <input id="art-brief" maxlength="1200" aria-label="Illustration brief" value="Hawaiian island, black lava and glowing fissures at the rear, lush palms in the middle, a golden beach and turquoise ocean at the nose, erupting volcano on the fin">
       <button class="sm-btn" id="art-plan">Plan with Ollama</button>
@@ -817,7 +826,7 @@
       <button class="sm-btn" id="art-revise">Revise &amp; regenerate</button>
       <button class="sm-btn" id="art-back" hidden>Restore previous</button>
     </div>
-    <p class="art-help">Feedback revises the brief and scene prompts with local Ollama. Check Keep on scenes you like. Must show and Avoid go directly to ComfyUI for each new render.</p>
+    <p class="art-help">Feedback revises the brief and section prompts with local Ollama. Check Keep on sections you like. Must show and Avoid go directly to ComfyUI for each new render.</p>
     <div class="ai-controls">
       <button id="art-generate" class="sm-btn">Generate all four</button>
       <button id="art-stop" class="sm-btn" hidden>Stop</button>
