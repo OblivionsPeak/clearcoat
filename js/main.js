@@ -3812,7 +3812,7 @@ $('btn-help').addEventListener('click', () => { $('help-modal').hidden = false; 
 $('help-close').addEventListener('click', () => { $('help-modal').hidden = true; });
 $('help-modal').addEventListener('click', (e) => { if (e.target === $('help-modal')) $('help-modal').hidden = true; });
 window.addEventListener('keydown', (e) => {
-  if ($('ad-dialog').open) return;
+  if ($('ad-dialog').open || $('cal').open) return;
   if (e.key === 'F1') { e.preventDefault(); $('help-modal').hidden = !$('help-modal').hidden; }
 });
 
@@ -4834,7 +4834,7 @@ function anyModalOpen() {
 }
 
 window.addEventListener('keydown', (e) => {
-  if ($('ad-dialog').open) return;
+  if ($('ad-dialog').open || $('cal').open) return;
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (anyModalOpen() && e.key !== 'Escape' && e.key !== 'F1') return;
@@ -5659,6 +5659,12 @@ const designCards = collections.map(({ name, colors }, i) => {
   apply.setAttribute('aria-label','Apply ' + name);
   reroll.onclick = vary;
   apply.onclick = () => {
+    applyDesign(candidate, name);
+  };
+  $('ad-cards').append(card);
+  return {preview,vary};
+});
+function applyDesign(candidate,name) {
     const keep = $('ad-keep').checked;
     if (!keep && doc.layers.length && !confirm('Replace all existing layers? Undo restores them.')) return;
     captureHistory();
@@ -5667,11 +5673,9 @@ const designCards = collections.map(({ name, colors }, i) => {
     designDialog.close();
     afterDocLoad();
     status(name + ' · ' + candidate.layers.length + ' editable artwork layers added.', 'ok');
-  };
-  $('ad-cards').append(card);
-  return {preview,vary};
-});
+}
 function updateDesigns() {
+  resetAI();
   $('ad-note').textContent = ($('ad-layout').value === 'p217'
     ? 'P217 layout · nose right. Check panel seams in the sim.'
     : 'Generic layout · adjust artwork to your car’s panels.') +
@@ -5686,6 +5690,286 @@ $('btn-autodesign').onclick = () => {
   updateDesigns();
   designDialog.showModal();
 };
-$('ad-layout').onchange = updateDesigns;
+$('ad-layout').onchange = () => {updateDesigns(); previewArt();};
 $('ad-roll').onclick = () => designCards.forEach(c => c.vary());
 $('ad-close').onclick = () => designDialog.close();
+
+import {generate,buildAI} from './design-ai.js';
+let aiRun, aiResult;
+function paintAI(){
+    const result=aiResult;
+    result.design=buildAI(result.plan,$('ad-layout').value,$('ai-trim').checked);
+    const c=$('ai-output').querySelector('canvas'), ctx=c.getContext('2d');
+    ctx.setTransform(c.width/SIZE,0,0,c.height/SIZE,0,0);
+    ctx.fillStyle=result.design.baseColor;ctx.fillRect(0,0,SIZE,SIZE);
+    for(const l of result.design.layers) drawLayer(ctx,l);
+    $('ai-name').textContent=result.plan.name;
+    $('ai-layers').textContent=result.design.layers.map(l=>l.name).join(' · ');
+    $('ai-output').hidden=false;
+}
+$('ai-trim').onchange=()=>{if(aiResult)paintAI();};
+const aiStatus = text => { $('ai-message').textContent=text; };
+function resetAI() {
+  aiRun?.abort();
+  aiRun = aiResult = null;
+  $('ai-output').hidden=true;
+  $('ai-create').textContent='Generate with AI';
+  const desktop=$('ai-source').value==='ollama';
+  $('ai-model').hidden=!desktop;
+  aiStatus(desktop?'Uses local Ollama on port 11434. Enter a downloaded model name.':
+    globalThis.LanguageModel?'Runs on this device. Your browser may download a model on first use.':
+    'Browser AI unavailable here. Choose Ollama or use the procedural collections below.');
+}
+$('ai-source').onchange=resetAI;
+designDialog.addEventListener('close',resetAI);
+$('ai-use').onclick=()=>applyDesign(aiResult.design,aiResult.plan.name);
+$('ai-create').onclick=async()=>{
+  if(aiRun){ resetAI();return; }
+  const brief=$('ai-prompt').value.trim();
+  if(!brief) {aiStatus('Enter a design idea first.');return;}
+  const run=aiRun=new AbortController();
+  $('ai-create').textContent='Cancel';
+  $('ai-use').disabled=true;
+  aiStatus('Checking local model…');
+  try {
+    const result=await generate({source:$('ai-source').value,model:$('ai-model').value.trim(),brief,
+      layout:$('ad-layout').value,signal:run.signal,previous:aiResult?.plan,lock:$('ai-lock').checked,
+      progress:text=>{if(aiRun===run)aiStatus(text);}});
+    if(run!==aiRun) return;
+    aiResult=result;
+    paintAI();
+    $('ai-prompt').value='';
+    aiStatus('Enter another instruction to refine this design. Close AutoDesign to start fresh.');
+  } catch(err) {
+    if(run===aiRun) aiStatus(err.message==='Failed to fetch'?'Could not reach Ollama. Check local access and the allowed site origin.':err.message);
+  } finally {
+    if(aiRun===run){
+      aiRun=null;
+      $('ai-create').textContent=aiResult?'Refine with AI':'Generate with AI';
+      $('ai-use').disabled=false;
+    }
+  }
+};
+
+import {panels,wirePanels,drawGrid,scan,center} from './calibrate.js';
+const cal=$('cal');
+let detected,views;
+const note=text=>{ $('cal-message').textContent=text; };
+function gridCanvas(){
+  const c=document.createElement('canvas');
+  c.width=c.height=SIZE;drawGrid(c.getContext('2d'));return c;
+}
+function drawCalibration(){
+  const canvas=$('cal-map'),ctx=canvas.getContext('2d');
+  ctx.setTransform(canvas.width/SIZE,0,0,canvas.height/SIZE,0,0);
+  ctx.fillStyle='#12161e';ctx.fillRect(0,0,SIZE,SIZE);
+  if(doc.paintMask){
+    ctx.globalAlpha=.35;ctx.drawImage(doc.paintMask,0,0,SIZE,SIZE);ctx.globalAlpha=1;
+  } else if(!doc.template) ctx.drawImage(gridCanvas(),0,0,SIZE,SIZE);
+  if(doc.template){
+    ctx.globalAlpha=.42;
+    ctx.drawImage(doc.template.img,0,0,SIZE,SIZE);
+    ctx.globalAlpha=1;
+  }
+  ctx.lineWidth=4;ctx.font='bold 32px sans-serif';
+  for(const r of detected.regions){
+    ctx.strokeStyle=r.mirror?'#38c5c0':'#ffc375';
+    ctx.strokeRect(r.x,r.y,r.w,r.h);
+    ctx.fillStyle='#fff';ctx.fillText(r.name.slice(6),r.x+6,r.y+33);
+  }
+  for(const view of views) for(const tag of view.tags){
+    const [x,y]=center(tag.id);
+    ctx.fillStyle='#ff6100';ctx.fillRect(x-13,y-13,26,26);
+  }
+  $('cal-export').disabled=!views.length&&!detected.regions.length;
+}
+$('cal-open').onclick=()=>{
+  views=[];
+  const mask=doc.paintMask;
+  let wire;
+  if(doc.template){
+    const c=document.createElement('canvas');
+    c.width=c.height=SIZE;
+    const ctx=c.getContext('2d');
+    ctx.drawImage(doc.template.img,0,0,SIZE,SIZE);
+    wire=wirePanels(ctx.getImageData(0,0,SIZE,SIZE));
+  }
+  const useWire=wire && wire.regions.length>=2;
+  detected=useWire?wire:mask?panels(mask.getContext('2d').getImageData(0,0,mask.width,mask.height)):
+    {regions:[],pairs:[],at:()=>null};
+  $('cal-summary').textContent=useWire||mask?
+    (useWire?'Wireframe · ':'Mask · ')+
+    detected.regions.length+' candidate panels · '+detected.pairs.length+' probable vertical mirror pairs':
+    'Load a PSD with a Mask layer to detect panels. The grid and screenshot reader also work without a mask.';
+  $('cal-apply').disabled=!detected.regions.length;
+  note('Only complete tags can be matched. Screenshots stay on this device.');
+  drawCalibration();cal.showModal();
+};
+$('cal-close').onclick=()=>cal.close();
+$('cal-download').onclick=()=>downloadBlob(canvasToTGA(gridCanvas()),'clearcoat-calibration.tga');
+$('cal-files').onchange=async e=>{
+  const files=Array.from(e.target.files),batch=views;
+  e.target.value='';
+  for(const file of files){
+    let img;
+    try {
+      img=await createImageBitmap(file);
+      if(batch!==views) return;
+      const canvas=document.createElement('canvas');
+      const ratio=Math.min(1,4096/Math.max(img.width,img.height));
+      canvas.width=Math.round(img.width*ratio); canvas.height=Math.round(img.height*ratio);
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const tags=scan(ctx.getImageData(0,0,canvas.width,canvas.height)).map(tag=>{
+        const uv=center(tag.id);
+        return {...tag,uv,panel:detected.at(...uv)?.id||null};
+      });
+      if(tags.length) views.push({width:canvas.width,height:canvas.height,tags});
+      note(views.length+' views retained · '+tags.length+' tags in latest image. '+(tags.length?
+        'Orange dots show matches. Export before closing.':'Zoom in on the coded paint and try again.'));
+      drawCalibration();
+    } catch(err) {note('Could not read screenshot. '+err.message);}
+    finally {img?.close();}
+  }
+};
+$('cal-export').onclick=()=>{
+  const data={format:'clearcoat-measurements/1',size:SIZE,car:doc.regionMap?.car||doc.patternCar,
+    regions:detected.regions,views};
+  downloadBlob(new Blob([JSON.stringify(data)],{type:'application/json'}),'clearcoat-measurements.json');
+};
+$('cal-apply').onclick=()=>{
+  const map=doc.regionMap||createRegionMap(doc.patternCar||'Template');
+  const additions=detected.regions.filter(r=>!regionById(map,r.id));
+  if(!additions.length){note('These panel IDs are already present.');return;}
+  const ids=new Set(additions.map(r=>r.id));
+  const regions=additions.map(r=>ids.has(r.mirror)?r:{...r,mirror:undefined,mirrorKind:undefined});
+  captureHistory();
+  applyRegionMap({...map,regions:[...regions,...map.regions]});
+  captureHistory();
+  note('Added '+regions.length+' panel bounds. Existing sponsor and number zones take priority.');
+};
+$('cal-return').onclick=async()=>{
+  if(doc.target!=='car'||$('btn-save-iracing').disabled||!/^\d+$/.test($('custid').value.trim())) return note('Close this panel, enter your iRacing ID and link your car folder.');
+  if(confirm('Write your current paint and spec to the linked iRacing folder?'))
+    note(await saveToiRacing()?'Design written. Check the matching car in the showroom.':'Could not save. Check folder access.');
+};
+$('cal-send').onclick=async()=>{
+  const id=$('custid').value.trim();
+  if(doc.target!=='car'||!/^\d+$/.test(id)||$('btn-save-iracing').disabled)
+    return note('Set the target to Car, enter an iRacing ID and link the paints folder first.');
+  if($('live-sync').checked||$('tp-guard').checked||liveSyncBusy||tpGuardBusy)
+    return note('Switch off Live and TP Guard and wait for writes to finish before sending the grid.');
+  try{
+    const handle=await effectivePaintsDir({requestIfNeeded:true});
+    if(!handle || ($('paints-car').value && handle.name!==$('paints-car').value)) return note('Check your selected car folder and permissions.');
+    const [name]=paintFilenames(id);
+    if(!confirm('Replace '+handle.name+'/'+name+' with the calibration grid? Your project and spec remain unchanged. Use Send current design to repaint the car.')) return;
+    let file;
+    try {file=await (await handle.getFileHandle(name)).getFile();}
+    catch(err){if(err.name!=='NotFoundError') throw err;}
+    if(file){
+      const backup=await persist.getBackupDir(handle,true);
+      if(!backup) throw Error('Cannot back up paint. Grid was not sent.');
+      let exists=true;
+      try {await backup.getFileHandle(name);}
+      catch(err){if(err.name!=='NotFoundError')throw err;exists=false;}
+      if(!exists) await persist.writeFileToFolder(backup,name,file);
+      else await persist.writeFileToFolder(backup,'before-grid-'+Date.now()+'-'+name,file);
+    }
+    await persist.writeFileToFolder(handle,name,canvasToTGA(gridCanvas()));
+    await refreshRestoreButton(handle,id);
+    note('Grid written. Open the matching car and capture close views. Use Send current design when finished.');
+  }catch(err){note('Grid write failed. '+err.message);}
+};
+
+import {sections,requestArt,prepare,illustrationDesign,planIllustration,releaseGPU,startStudio} from './illustration.js';
+const artImages=[], artMessage=text=>{ $('art-status').textContent=text; };
+let artRun;
+const artRows=sections.map((section,i)=>{
+  const row=document.createElement('div');
+  row.innerHTML='<label></label><textarea rows="2" maxlength="650"></textarea><button class="sm-btn">Render</button>';
+  const input=row.querySelector('textarea');
+  input.id='art-piece-'+i;
+  input.value=section.prompt;
+  const label=row.querySelector('label');
+  label.htmlFor=input.id;label.textContent=section.name;
+  const button=row.querySelector('button');
+  button.setAttribute('aria-label','Render '+section.name);
+  button.onclick=()=>runIllustration([i]);
+  $('art-parts').append(row);
+  return {input,button};
+});
+function previewArt(){
+  const design=illustrationDesign(artImages,$('ad-layout').value);
+  const c=$('art-preview'),ctx=c.getContext('2d');
+  ctx.setTransform(c.width/SIZE,0,0,c.height/SIZE,0,0);
+  ctx.fillStyle=design.baseColor;
+  ctx.fillRect(0,0,SIZE,SIZE);
+  for(const layer of design.layers)drawLayer(ctx,layer);
+  if(!design.layers.length){
+    ctx.fillStyle='#aab8c5';ctx.textAlign='center';ctx.font='56px sans-serif';
+    ctx.fillText('Your artwork will appear here',1024,1024);
+  }
+  $('art-apply').disabled=!design.layers.length || !!artRun;
+  return design;
+}
+$('art-mode').onclick=()=>{
+  const open=$('art-panel').hidden;
+  $('art-mode').setAttribute('aria-pressed',String(open));
+  $('art-mode').textContent=open?'Return to vectors':'Illustrated · ComfyUI';
+  $('art-panel').hidden=!open;
+  for(const node of designDialog.querySelectorAll('.ai-bar,#ad-roll,#ad-note,#ad-cards'))node.hidden=open;
+  if(open){resetAI();previewArt();}
+};
+$('art-apply').onclick=()=>applyDesign(previewArt(),'Illustrated livery');
+$('art-stop').onclick=()=>artRun?.abort();
+designDialog.addEventListener('close',()=>artRun?.abort());
+$('art-plan').onclick=()=>runIllustration(null);
+$('art-generate').onclick=()=>runIllustration(sections.map((_,i)=>i));
+async function runIllustration(indices){
+  if(artRun)return;
+  const run=artRun=new AbortController();
+  const controls=designDialog.querySelectorAll('#art-mode,#art-panel input,#art-panel textarea,#art-panel button:not(#art-stop),#ad-layout');
+  controls.forEach(el=>el.disabled=true);
+  $('art-stop').hidden=false;
+  let message='',connected=false;
+  try{
+    if(!indices){
+      artMessage('Planning four prompts with Ollama…');
+      const prompts=await planIllustration($('art-brief').value.trim(),$('art-model').value.trim(),run.signal);
+      prompts.forEach((p,i)=>artRows[i].input.value=p);
+      message='Review the prompts, then render. Existing previews are unchanged.';
+    } else {
+      const checkpoint=$('art-checkpoint').value.trim();
+      if(!checkpoint||indices.some(i=>!artRows[i].input.value.trim()))throw Error('Enter a checkpoint and a prompt for each requested image.');
+      artMessage('Connecting to local ComfyUI…');
+      await startStudio(run.signal);
+      connected=true;
+      for(const i of indices){
+        const section=sections[i];
+        const report=s=>artMessage('Rendering '+section.name+' · '+s+'s');
+        report(0);
+        const img=await requestArt(artRows[i].input.value.trim(),section.wide,checkpoint,run.signal,report);
+        const prepared=await prepare(section,img);
+        run.signal.throwIfAborted();
+        artImages[i]=prepared;
+        artRows[i].button.textContent='Redo';
+        previewArt();
+      }
+      message='Ready · '+artImages.filter(Boolean).length*2+' image layers.';
+    }
+  }catch(err){
+    message=run.signal.aborted?'Stopped. A submitted render may still finish.':
+      err.message==='Failed to fetch'?(indices?'Cannot reach ComfyUI. Check port 8188 and the allowed origin.':'Cannot reach Ollama on port 11434.'):err.message;
+  }finally{
+    if(connected){
+      try{message+=await releaseGPU()?' GPU release requested.':' Queue busy, models left loaded.';}
+      catch{message+=' GPU release could not be confirmed.';}
+    }
+    artMessage(message);
+    artRun=null;
+    controls.forEach(el=>el.disabled=false);
+    $('art-stop').hidden=true;
+    previewArt();
+  }
+}

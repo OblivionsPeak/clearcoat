@@ -23,7 +23,7 @@
       <path d="M16 22 L24 8 H26 L18 22 Z" fill="#e8e6e1"/>
     </svg>
     <span class="brand-name">CLEARCOAT</span>
-    <span class="brand-sub">livery workbench <span id="app-version">v0.69</span></span>
+    <span class="brand-sub">livery workbench <span id="app-version">v0.71.1</span></span>
   </div>
 
   <input id="project-name" class="project-name" type="text" value="untitled livery" spellcheck="false" aria-label="Project name">
@@ -93,7 +93,8 @@
       </div>
       <label class="tb-check" id="template-unpaintable-row" style="margin-top:6px" hidden title="Tint the template's non-paintable area (the kit's Mask layer — glass, lights, tires) red at 25% so you can see where paint is thrown away. Layers that mostly land there get a warning badge in the layer list."><input type="checkbox" id="template-unpaintable"> Show unpaintable</label>
       <div class="template-row" style="margin-top:8px">
-        <button id="btn-load-regions" class="sm-btn wide" title="Load a region map (.json) — labels the sheet's panels for hover labels, the Regions overlay, and one-click Mirror">Load region map…</button>
+        <button id="btn-load-regions" class="sm-btn wide" title="Load a region map (.json) — labels the sheet's panels for hover labels, the Regions overlay, and one-click Mirror">Load map…</button>
+        <button class="sm-btn" id="cal-open">Calibrate</button>
         <button id="btn-get-map" class="sm-btn" title="Browse community region maps shared on GitHub and load one for your car">Get map…</button>
         <button id="btn-clear-regions" class="sm-btn icon" title="Remove region map" hidden>✕</button>
       </div>
@@ -683,14 +684,72 @@
   </div>
 </div>
 
+<dialog id="cal" aria-label="Template calibration">
+ <header><h2>Template calibration</h2><button id="cal-close" class="sm-btn">Close</button></header>
+ <p id="cal-summary"></p>
+ <div class="cal-content">
+  <canvas id="cal-map" width="640" height="640" aria-label="UV panel and marker locations"></canvas>
+  <section>
+   <h3>1 · Locate panels</h3>
+   <p>Teal outlines mark possible matching pairs. Outlines are approximate. Review mirror pairs before using them.</p>
+   <h3>2 · Open the car in iRacing</h3>
+   <p>Use the coded grid temporarily. Capture close, square-on views. Pause Trading Paints during calibration.</p>
+   <button id="cal-download" class="sm-btn">Download grid TGA</button>
+   <button id="cal-send" class="sm-btn">Send to showroom</button>
+   <button id="cal-return" class="sm-btn">Send current design</button>
+   <h3>3 · Read screenshots</h3>
+   <input id="cal-files" type="file" multiple accept="image/png,image/jpeg,image/webp" aria-label="Showroom screenshots">
+   <p id="cal-message" role="status">Only fully visible tags can be matched. Screenshots stay on your device.</p>
+   <button class="sm-btn" id="cal-export">Download measurements</button>
+   <button class="sm-btn" id="cal-apply">Add panels to map</button>
+  </section>
+ </div>
+</dialog>
 <dialog id="ad-dialog" aria-labelledby="ad-title">
   <header><h2 id="ad-title">AutoDesign</h2>
+    <button id="art-mode" class="sm-btn" aria-pressed="false">Illustrated · ComfyUI</button>
     <select id="ad-layout" aria-label="Sheet layout">
       <option value="p217">Dallara P217</option><option value="sheet">Generic · front at top</option>
     </select>
     <button class="sm-btn" id="ad-roll">New variations</button>
     <button class="sm-btn" id="ad-close" aria-label="Close AutoDesign">✕</button>
   </header>
+  <section id="art-panel" hidden>
+    <p>Requires ComfyUI and an SDXL checkpoint on your computer.
+      <a href="https://github.com/OblivionsPeak/clearcoat/archive/refs/heads/main.zip">Download Clearcoat</a> ·
+      <a href="https://github.com/OblivionsPeak/clearcoat#illustrated-autodesign" target="_blank" rel="noopener">Local setup guide ↗</a>
+      <br>Run Start Clearcoat.cmd for automatic startup and shutdown. Render all four scenes or redo a single piece.</p>
+    <div class="ai-controls">
+      <input id="art-brief" maxlength="1200" aria-label="Illustration brief" value="Hawaiian island, black lava and glowing fissures at the rear, lush palms in the middle, a golden beach and turquoise ocean at the nose, erupting volcano on the fin">
+      <button class="sm-btn" id="art-plan">Plan with Ollama</button>
+    </div>
+    <details><summary>Local models</summary>
+      <label>SDXL checkpoint <input id="art-checkpoint" value="Juggernaut-XL_v9.safetensors"></label>
+      <label>Ollama <input id="art-model" value="qwen2.5:3b"></label>
+    </details>
+    <div class="art-grid">
+      <div id="art-parts"></div>
+      <div><canvas id="art-preview" width="800" height="800" aria-label="Illustrated paint sheet"></canvas></div>
+    </div>
+    <div class="ai-controls">
+      <button id="art-generate" class="sm-btn">Generate all four</button>
+      <button id="art-stop" class="sm-btn" hidden>Stop</button>
+      <span id="art-status" role="status"></span>
+      <button id="art-apply" class="sm-btn" disabled>Apply artwork</button>
+    </div>
+  </section>
+  <section class="ai-bar">
+    <div class="ai-controls">
+      <select id="ai-source" aria-label="AI engine"><option value="browser">Browser AI</option><option value="ollama">Ollama · local</option></select>
+      <input id="ai-model" value="qwen2.5:3b" hidden placeholder="Installed model name" aria-label="Ollama model" maxlength="80">
+      <input id="ai-prompt" placeholder="Describe a livery, e.g. midnight violet, sweeping ice blue ribbons, silver pinstripes" maxlength="1200" aria-label="Design prompt">
+      <button class="sm-btn" id="ai-create">Generate with AI</button>
+    </div>
+    <div id="ai-message" role="status"></div>
+    <div id="ai-output" hidden><canvas width="600" height="600"></canvas>
+      <div><h3 id="ai-name"></h3><p id="ai-layers"></p><label class="tb-check"><input type="checkbox" id="ai-lock"> Lock shapes for color revisions</label><br><label class="tb-check"><input type="checkbox" id="ai-trim" checked> Foil trim on wide ribbons</label><br><button id="ai-use" class="sm-btn">Apply AI design</button></div>
+    </div>
+  </section>
   <p id="ad-note"></p>
   <div id="ad-cards"></div>
   <footer>

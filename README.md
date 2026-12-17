@@ -103,3 +103,30 @@ Unit tests (node only, no dependencies): `npm test` runs `node --test` over `tes
 
 - Studio improvements — car-shaped geometry, more environments
 - Project gallery / shareable templates
+
+## Illustrated AutoDesign
+
+Generate four scenes on your own machine. Each scene becomes a pair of independently editable raster layers. You can move, scale, tint or change their finishes, and regenerate individual scenes before applying. Use **Save** to keep the embedded images in a portable project. The public site does not provide GPU hosting.
+
+### Windows quick start
+
+1. Install [ComfyUI](https://github.com/Comfy-Org/ComfyUI) and confirm that it can run an SDXL workflow on your PC. Put an SDXL checkpoint in the ComfyUI **models/checkpoints** directory. Model weights are separate downloads.
+2. [Download the Clearcoat ZIP](https://github.com/OblivionsPeak/clearcoat/archive/refs/heads/main.zip) and extract it. If you have a project on GitHub Pages, save it before switching. The local address has separate browser storage.
+3. The launcher looks for **%USERPROFILE%\ComfyUI**. For a different location set **COMFY_HOME** to the folder containing ComfyUI's main.py. Set **COMFY_PYTHON** if the Python executable is outside its venv or .venv. The launcher itself requires Python 3.9 or later.
+4. Close any existing ComfyUI on port 8188 for managed startup. Double-click **Start Clearcoat.cmd**, or run **python local_studio.py** from the extracted folder. Leave the console open and use [the local editor](http://127.0.0.1:8321/).
+5. Open **AutoDesign → Illustrated · ComfyUI → Local models**. Enter the exact SDXL checkpoint filename. The default is Juggernaut-XL_v9.safetensors. Edit the four prompts directly or use **Plan with Ollama** if you have a local model installed. The brief only changes the scene prompts when you press Plan.
+6. Choose **Generate all four**, review the flat sheet and select **Apply artwork**. Existing layers stay on top by default. Check placement on your actual car, especially across seams. Only use the P217 layout for that car.
+
+The launcher starts ComfyUI on demand with built-in nodes and allows the local editor origin. After generation, Clearcoat requests a model unload if the queue is empty. The launcher shuts down its own ComfyUI process after about 60 seconds of idle time. Stop cancels the browser wait. A submitted render may finish. Independently launched servers remain open and must allow the editor origin. Avoid sharing a server with other workflows if you need their models kept in memory.
+
+## Local AI preview (v0.70)
+
+**AutoDesign → Browser AI** uses the built-in LanguageModel API where available. A first use may download model weights. **Ollama · local** sends the prompt and previous design plan to the local loopback server on port 11434. Use a downloaded local model with structured output support, such as qwen2.5:3b. Run the site locally if your browser or server blocks the origin. There is no paid API fallback. The model produces editable geometric artwork and material choices. It does not generate photographs. Prompt again to refine, or close the dialog to start fresh.
+
+## Template calibration preview
+
+Load a PSD, then choose **Calibrate**. Clearcoat proposes panel bounds from the wireframe, falling back to the paint mask. Check proposed vertical pairs. **Add panels to map** keeps existing sponsor and number zones above them. Save via **Export map**.
+
+For measured points, open the same car in the showroom. Pause Trading Paints and disable Live and TP Guard. **Send to showroom** replaces the linked car paint with a temporary grid and leaves the spec map alone. The first original is kept in clearcoat-backup. If an earlier backup exists, the current file is also copied there with a timestamp. Use **Send current design** to write the editor paint and spec again, or the normal Restore command for the original backup. Downloading the grid alone never writes into the linked folder.
+
+Capture several zoomed-in views and select the screenshots before closing the dialog. Download measurements before closing. Each tag stores a sheet centre and four ordered screen corners in the recorded view dimensions. Measurements are for inspection and future projection work. They do not yet drive AutoDesign, reconstruct a mesh or guarantee seam continuity.

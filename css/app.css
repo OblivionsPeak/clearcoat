@@ -1076,3 +1076,41 @@ input  { font-family: inherit; }
   #panel-layers .panel-block { padding: 8px; }
   #panel-layers .layer-list { min-height: 100px; }
 }
+
+#cal { margin:auto; width:min(960px,95vw); max-height:92vh; background:var(--panel); color:var(--ink);
+  border:1px solid var(--seam-bright); border-radius:12px; padding:18px; }
+#cal::backdrop { background:#040609cf; }
+#cal header, .ai-controls, #ai-output { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+#cal header { justify-content:space-between; }
+.cal-content { display:grid; grid-template-columns:1.3fr 1fr; gap:18px; }
+#cal-map { width:100%; }
+#cal p, #ai-message { font-size:13px; line-height:1.5; color:#bdcad5; margin:8px 0; }
+#cal h3 { margin:10px 0 4px; font-size:15px; }
+#cal .sm-btn { margin:4px 0; padding:7px; font-size:13px; }
+#cal-send, #ai-create, #ai-use { color:var(--teal); }
+#cal-files { max-width:100%; }
+.ai-bar { background:#12161e; padding:12px; border-radius:6px; margin-top:10px; }
+.ai-controls input { border:1px solid var(--seam-bright); background:var(--panel-raise); color:var(--ink); padding:8px; }
+#ai-prompt { flex:1; min-width:180px; }
+#ai-output[hidden], #ai-model[hidden] { display:none; }
+#ai-output canvas { width:min(380px,100%); }
+#ai-output div { flex:1; min-width:160px; overflow-wrap:anywhere; }
+@media(max-width:720px){.cal-content{grid-template-columns:1fr;}}
+
+#ad-dialog [hidden] {display:none!important}
+#art-mode, #art-apply, #art-generate {color:var(--teal)}
+#art-brief {flex:1;min-width:180px}
+#art-panel details {color:#abb9c6;margin:9px 0;font-size:13px}
+#art-panel summary {cursor:pointer}
+#art-panel details input, #art-parts textarea {color:var(--ink);background:#11151a;border:1px solid #343945;padding:6px;border-radius:4px}
+#art-panel details input {width:255px;margin:5px}
+.art-grid {display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin:12px 0}
+#art-preview {width:100%;display:block;border-radius:5px}
+#art-parts {display:grid;gap:7px}
+#art-parts>div {display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-items:center}
+#art-parts label {font-size:13px;font-weight:600}
+#art-parts textarea {font:13px/1.35 var(--font-ui);resize:vertical;grid-column:1;min-height:60px;height:100%}
+#art-parts button {grid-row:1/3;grid-column:2}
+#art-status {flex:1;color:var(--ink-dim);font-size:13px}
+@media(max-width:750px){.art-grid{grid-template-columns:1fr}}
+#art-panel a { color: var(--teal); }
