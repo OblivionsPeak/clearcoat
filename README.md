@@ -104,7 +104,16 @@ Unit tests (node only, no dependencies): `npm test` runs `node --test` over `tes
 - Studio improvements — car-shaped geometry, more environments
 - Project gallery / shareable templates
 
+## Pearl finishes
+
+Select a base coat or layer, choose **Pearl**, then compare **Classic**, **Deep** and **Soft**. Classic keeps the previous values. Deep narrows the underlying reflection and reduces clearcoat shine. Soft uses less metallic reflection for detailed art. These presets change only the three spec channels and retain your Tint. If the layer is set to Paint only, turn that off to export the finish. Check the same camera angle and lighting in iRacing before choosing a preset.
+
 ## Illustrated AutoDesign
+
+Open **AutoDesign → AI setup**. Choose **Illustrate** for artwork, **Plan a design** for text prompts or **Inspect seams** for P217 screenshots. Each works independently. Check the connection, confirm your model and continue. The wizard remembers model names in this browser. It checks local services and available models without downloading weights or running a render. A connection check cannot verify SDXL compatibility or guarantee enough GPU memory. Try a single scene first.
+
+For [ComfyUI Portable on Windows](https://docs.comfy.org/installation/comfyui_portable_windows), extract the package and drag the inner **ComfyUI** folder containing **main.py** onto **Start Clearcoat.cmd** each time. Leave the adjacent **python_embeded** folder in place. This lets the launcher use the bundled Python. Close any previous launcher first.
+
 
 Generate four scenes on your own machine. Each scene becomes a pair of independently editable raster layers. You can move, scale, tint or change their finishes, and regenerate individual scenes before applying. Use **Save** to keep the embedded images in a portable project. The public site does not provide GPU hosting.
 

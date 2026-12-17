@@ -6,7 +6,7 @@
 // the reload that activates it. If VERSION doesn't change, returning users
 // keep being served the old cached shell.
 
-const VERSION = 'v0.72.0';
+const VERSION = 'v0.73.0';
 const CACHE = 'clearcoat-' + VERSION;
 
 // app shell — every path here must exist in the repo
@@ -22,6 +22,7 @@ const PRECACHE = [
   './js/design-ai.js',
   './js/illustration.js',
   './js/seams.js',
+  './js/setup.js',
   './js/library.js',
   './js/lightsweep.js',
   './js/main.js',
@@ -100,7 +101,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  if (url.origin === 'http://127.0.0.1:8188') return; // private, transient ComfyUI renders
+  if (url.origin === 'http://127.0.0.1:11434' || url.origin === 'http://127.0.0.1:8188') return; // private, transient ComfyUI renders
   if (url.origin === self.location.origin) {
     // same-origin: cache-first, network fallback (caching what it fetches)
     event.respondWith((async () => {

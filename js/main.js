@@ -1,5 +1,5 @@
 import {
-  SIZE, MATERIALS, BLEND_MODES, createDoc, createImageLayer, createPatternLayer, createFillLayer,
+  SIZE, MATERIALS, PEARL_PRESETS, BLEND_MODES, createDoc, createImageLayer, createPatternLayer, createFillLayer,
   createMaskedPatternLayer,
   createTextLayer, regenerateText, fillShapePath, fillPaintStyle,
   GOOGLE_FONTS, registerCustomFont,
@@ -2454,6 +2454,15 @@ function syncMaterialTune() {
   const target = matTarget();
   if (!target) return;
   const p = resolveParams(target.material, target.matParams);
+  $('pearl-controls').hidden = target.material !== 'pearl';
+  if (target.material === 'pearl') {
+    for (const btn of document.querySelectorAll('[data-pearl]')) {
+      const preset = PEARL_PRESETS[btn.dataset.pearl];
+      btn.setAttribute('aria-pressed',String(Object.keys(preset).every(k=>p[k]===preset[k])));
+    }
+    $('pearl-hint').textContent = target.paintOnly ? 'Turn off Paint only to export this finish.' :
+      'White haze? Try Deep for stronger color or Soft for detailed art. Compare in the iRacing showroom.';
+  }
   for (const key of TUNE_KEYS) {
     const row = $(`tune-${key}`).closest('.slider-row');
     const applies = p[key] !== undefined;
@@ -2551,6 +2560,18 @@ $('tune-reset').addEventListener('click', () => {
   syncMaterialGrid();
   markDirty();
 });
+
+for (const btn of document.querySelectorAll('[data-pearl]')) {
+  btn.onclick=()=>{
+    const target=matTarget();
+    if(target?.material!=='pearl')return;
+    captureHistory();
+    target.matParams={...target.matParams,...PEARL_PRESETS[btn.dataset.pearl]};
+    syncMaterialGrid();
+    markDirty();
+    captureHistory();
+  };
+}
 
 function buildMaterialGrid() {
   const grid = $('material-grid');
@@ -5335,6 +5356,22 @@ document.addEventListener('keydown', (e) => {
   }
 
   afterDocLoad();
+  wireSetup($,startStudio,path=>{
+    if(path==='vision'){
+      designDialog.close();
+      $('seam-open').click();
+      return;
+    }
+    if((path==='art')=== $('art-panel').hidden)$('art-mode').click();
+    if(path==='plan'){
+      $('ai-source').value='ollama';
+      resetAI();
+      $('ai-prompt').focus();
+    } else {
+      $('art-brief').focus();
+      artMessage('Checkpoint selected. Try one scene first or generate all four.');
+    }
+  });
   await refreshFsStatus();
 })();
 
@@ -5882,6 +5919,7 @@ $('cal-send').onclick=async()=>{
   }catch(err){note('Grid write failed. '+err.message);}
 };
 
+import {wireSetup} from './setup.js';
 import {sections,requestArt,prepare,illustrationDesign,planIllustration,releaseGPU,startStudio} from './illustration.js';
 const artImages=[], artMessage=text=>{ $('art-status').textContent=text; };
 let artRun;
@@ -5929,7 +5967,7 @@ $('art-generate').onclick=()=>runIllustration(sections.map((_,i)=>i));
 async function runIllustration(indices){
   if(artRun)return;
   const run=artRun=new AbortController();
-  const controls=designDialog.querySelectorAll('#art-mode,#art-panel input,#art-panel textarea,#art-panel button:not(#art-stop),#ad-layout');
+  const controls=designDialog.querySelectorAll('#setup-open,#art-mode,#art-panel input,#art-panel textarea,#art-panel button:not(#art-stop),#ad-layout');
   controls.forEach(el=>el.disabled=true);
   $('art-stop').hidden=false;
   let message='',connected=false;

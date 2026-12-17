@@ -9,7 +9,7 @@ export const SIZE = 2048;
 // `tex` materials bake a procedural per-pixel micro-texture into the spec
 // channels instead of flat values. `ghost` layers are skipped in the paint
 // map entirely — the design exists only in reflections.
-// Per iRacing's docs the blue (clearcoat) channel should stay white unless
+// Per iRacing's docs the blue (clearcoat) channel controls coat shine. Use white unless
 // deliberately reduced. Every material is a *starting recipe* — per-layer
 // matParams (met/rough/clear + texture knobs) override these defaults.
 export const MATERIALS = {
@@ -34,6 +34,13 @@ export const MATERIALS = {
   brushed:  { label: 'Brushed',  tex: 'brushed', met: 205, rough: 110, clear: 130, scale: 2,  contrast: 100 },
   carbon:   { label: 'Carbon',   tex: 'carbon',  met: 40,  rough: 85,  clear: 210, scale: 16, contrast: 100 },
   ghost:    { label: 'Ghost',    met: 255, rough: 10, clear: 255, ghost: true },
+};
+
+// Optional spec-only variations. Keep existing Pearl documents and tint intact.
+export const PEARL_PRESETS = {
+  classic: defaultParams('pearl'),
+  deep: {met: 165, rough: 34, clear: 174},
+  soft: {met: 92, rough: 48, clear: 145}
 };
 
 // fresh copy of a material's editable parameters

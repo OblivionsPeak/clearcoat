@@ -23,7 +23,7 @@
       <path d="M16 22 L24 8 H26 L18 22 Z" fill="#e8e6e1"/>
     </svg>
     <span class="brand-name">CLEARCOAT</span>
-    <span class="brand-sub">livery workbench <span id="app-version">v0.72.0</span></span>
+    <span class="brand-sub">livery workbench <span id="app-version">v0.73.0</span></span>
   </div>
 
   <input id="project-name" class="project-name" type="text" value="untitled livery" spellcheck="false" aria-label="Project name">
@@ -542,6 +542,10 @@
     <section class="panel-block" id="inspector-material" hidden>
       <h3 class="sub-title">Material <span class="hint-inline">→ spec map</span></h3>
       <div class="material-grid" id="material-grid"></div>
+      <div id="pearl-controls" hidden>
+        <div class="ad-actions"><button class="sm-btn" data-pearl="classic">Classic</button><button class="sm-btn" data-pearl="deep">Deep</button><button class="sm-btn" data-pearl="soft">Soft</button></div>
+        <p class="hint" id="pearl-hint"></p>
+      </div>
       <h3 class="sub-title">Fine-tune <span class="title-actions"><button id="tune-reset" class="sm-btn" title="Back to this material's preset values">Reset</button></span></h3>
       <div id="material-tune">
         <div class="slider-row"><label for="tune-met">Metallic</label><input id="tune-met" type="range" min="0" max="255"><input id="tune-met-n" type="number" class="tune-num mono" min="0" max="255"></div>
@@ -727,8 +731,43 @@
     </section>
   </div>
 </dialog>
+<dialog id="setup" aria-labelledby="setup-title">
+  <header><h2 id="setup-title">Set up local AI</h2><button id="setup-close" class="sm-btn" aria-label="Close setup">✕</button></header>
+  <p>Choose a tool. Each works independently. You can use AutoDesign’s procedural designs without installing anything.</p>
+  <div id="setup-paths" role="group" aria-label="Choose a tool">
+    <button data-path="art"><b>Illustrate</b>ComfyUI · SDXL</button>
+    <button data-path="plan"><b>Plan a design</b>Ollama · text</button>
+    <button data-path="vision"><b>Inspect seams</b>Ollama · vision</button>
+  </div>
+  <section id="setup-local">
+    <h3>1 &nbsp; Open the local editor</h3>
+    <p>Save your project before switching. The local editor has separate browser storage.</p>
+    <p><a href="https://github.com/OblivionsPeak/clearcoat/archive/refs/heads/main.zip">Download Clearcoat ZIP</a>, extract it and open <strong>Start Clearcoat.cmd</strong> on Windows. For ComfyUI Portable, see the drag-and-drop step below. Keep the console open. If Python is missing, install <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener">Python 3.9+</a>.</p>
+    <a href="http://127.0.0.1:8321/?setup=art" id="setup-launch" target="_blank" rel="noopener">Open wizard after starting Clearcoat ↗</a>
+  </section>
+  <section>
+    <h3 id="setup-step">2 &nbsp; Install your tools</h3>
+    <div id="setup-art">
+      <p>Install <a href="https://docs.comfy.org/installation/comfyui_portable_windows" target="_blank" rel="noopener">ComfyUI Portable for Windows</a>. Extract it, then put an SDXL image checkpoint such as <a href="https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/tree/main" target="_blank" rel="noopener">sd_xl_base_1.0.safetensors</a> in <code>ComfyUI/models/checkpoints</code>.</p>
+      <p>Drag the <strong>ComfyUI</strong> folder containing <code>main.py</code> onto <strong>Start Clearcoat.cmd</strong> to use a custom folder. Close any earlier launcher first. The default is <code>%USERPROFILE%\ComfyUI</code>.</p>
+    </div>
+    <div id="setup-ollama" hidden>
+      <p>Install and open <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama</a>. Run this command in a terminal once, then wait for the model download to finish.</p>
+      <div class="setup-row"><code id="setup-command"></code><button class="sm-btn" id="setup-copy">Copy command</button></div>
+    </div>
+  </section>
+  <section>
+    <h3 id="setup-check-title">3 &nbsp; Check your connection</h3>
+    <p id="setup-help"></p>
+    <button id="setup-check" class="sm-btn">Check connection</button>
+    <p id="setup-status" role="status"></p>
+    <label id="setup-choice" hidden><span></span><select id="setup-model"></select></label>
+  </section>
+  <footer><a href="https://github.com/OblivionsPeak/clearcoat#illustrated-autodesign" target="_blank" rel="noopener">Full setup guide ↗</a><button class="sm-btn" disabled id="setup-use">Continue</button></footer>
+</dialog>
 <dialog id="ad-dialog" aria-labelledby="ad-title">
   <header><h2 id="ad-title">AutoDesign</h2>
+    <button id="setup-open" class="sm-btn">AI setup</button>
     <button id="art-mode" class="sm-btn" aria-pressed="false">Illustrated · ComfyUI</button>
     <select id="ad-layout" aria-label="Sheet layout">
       <option value="p217">Dallara P217</option><option value="sheet">Generic · front at top</option>

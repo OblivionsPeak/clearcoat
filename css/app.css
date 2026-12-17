@@ -1126,3 +1126,24 @@ input  { font-family: inherit; }
 #seam input { max-width:100%; vertical-align:middle; }
 #seam-note { white-space:pre-line; color:var(--accent,#31d7c4); }
 @media(max-width:720px){.seam-grid{grid-template-columns:1fr}}
+
+#setup { width:min(610px,95vw); max-height:92vh; margin:auto; overflow:auto; background:var(--panel);
+  color:var(--ink); border:1px solid var(--seam-bright); border-radius:12px; padding:20px; font-size:14px; line-height:1.45; }
+#setup::backdrop { background:#040609cf; }
+#setup header, #setup footer, #setup .setup-row {display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+#setup h2 {font:600 26px var(--font-display)}
+#setup h3 {font:600 19px var(--font-display)}
+#setup p {margin:8px 0; color:#c1c9d5}
+#setup a, #setup #setup-status {color:var(--teal)}
+#setup section, #setup footer {margin-top:14px; padding-top:12px; border-top:1px solid var(--seam-bright)}
+#setup code {overflow-wrap:anywhere; color:var(--ink)}
+#setup-paths {display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:8px; margin-top:14px}
+#setup-paths button,#setup select {background:var(--panel-raise); border:1px solid var(--seam-bright); border-radius:6px; color:var(--ink); padding:10px; text-align:left}
+#setup-paths b {display:block; font-size:15px; margin-bottom:3px}
+#setup-paths [aria-pressed=true], #pearl-controls [aria-pressed=true] {border-color:var(--teal); color:var(--teal); background:#123438}
+#setup select {width:100%; margin-top:5px}
+#setup .sm-btn {padding:7px 12px; font-size:13px}
+#setup-use:enabled {background:var(--teal); color:#081a18}
+#setup [hidden], #pearl-controls[hidden] {display:none!important}
+#pearl-controls {margin-top:9px}
+#pearl-controls button {flex:1}

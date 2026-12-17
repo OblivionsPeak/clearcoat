@@ -419,14 +419,14 @@ const FIXES = [
     id: 'pearldrift',
     label: 'Pearl looks wrong / drifts yellow',
     kind: 'fix',
-    keywords: ['pearl looks', 'pearl is', 'pearl not', 'pearl yellow', 'pearl warm', 'pearl white', 'pearl wrong', 'pearlescent'],
-    summary: "Pearl's color comes half from reflections — the showroom's warm light pulls it yellow, and the Tint is the steering wheel.",
+    keywords: ['pearl looks', 'pearl is', 'pearl not', 'pearl yellow', 'pearl warm', 'pearl white', 'pearl wrong', 'pearlescent', 'white haze', 'milky pearl', 'pearl haze'],
+    summary: 'Compare Pearl presets under the same lighting before changing your paint color.',
     advise(ctx) {
       const t = [];
-      t.push(`The showroom key light is warm (~5500K), so high-metallic pearl drifts warm/yellow. Counter it with the layer's Tint: a cool blue-white tint at 15–30% pulls pearl back to neutral ice.`);
+      t.push('For white haze, select Pearl and try Deep or Soft. Both reduce clearcoat shine. Classic restores the original spec values. For a warm color cast, try a small cool Tint on a painted layer.');
       t.push(`Pearl over existing artwork mutes it — that's what Glaze is for (metallic 75 / rough 55 / clear 255, validated in-sim): pearl sheen without washing out the design underneath.`);
       t.push(`Pearl is invisible on the flat sheet and weak on flat panels — it needs compound curves. Proof on Studio's sphere or door panel, and compare Showroom vs Neutral environments to separate the material from the lighting.`);
-      t.push(`If pearl reads as plain white in the sim, the spec map isn't arriving — same checklist as gloss: Save to iRacing, showroom once, spec .mip for Trading Paints.`);
+      t.push('If the presets look identical, check Spec view, save to iRacing and reload the showroom. Verify the spec .mip for Trading Paints.');
       return t;
     },
   },
